@@ -2,7 +2,9 @@
 
 ## Overview
 
-The Fragment Command Access system enables running commands from PowerShell profile fragments without requiring the full profile to be loaded or manually referencing fragment files. This provides seamless command execution, on-demand fragment loading, and standalone script wrappers.
+The Fragment Command Access system enables running commands from PowerShell profile fragments without
+requiring the full profile to be loaded or manually referencing fragment files. This provides seamless command
+execution, on-demand fragment loading, and standalone script wrappers.
 
 ## Features
 
@@ -239,6 +241,7 @@ cmd /c Invoke-Aws --version
    ```
 
 3. Manually register dispatcher:
+
    ```powershell
    Register-CommandDispatcher
    ```
@@ -256,6 +259,7 @@ If wrapper generation fails:
 
 1. Ensure the profile has been loaded at least once (to populate registry)
 2. Check that the command exists in the registry:
+
    ```powershell
    Test-CommandInRegistry -CommandName 'YourCommand'
    ```

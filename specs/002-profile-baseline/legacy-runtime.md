@@ -53,14 +53,29 @@ Windows/macOS behavior or whole-profile startup correctness.
 
 Owner: [FunctionRegistration](../../profile.d/bootstrap/FunctionRegistration.ps1).
 
-| Interface | Observable contract |
-| --- | --- |
-| `Set-AgentModeFunction` | Validate name/body, install a closure globally, and return a boolean or the created script block. Reject conflicting commands except an explicit replacement allowance or promotion of an unowned non-module function from the defining scope. Consume a used allowance. Optional fragment-registry failure cannot invalidate the installed function. |
-| `Set-AgentModeAlias` | Preserve an existing alias, function, filter or cmdlet. An external application alone does not block a profile alias. Return boolean or the installed name-to-target description; registry notification is optional. |
-| `Register-LazyFunction` | Reject an occupied function name, register an initializer-backed stub, and defer initialization until invocation. After initialization resolve a different function body; an unchanged or missing stub target reports failure instead of recurring (FR-009). Successful calls forward their original arguments; later calls use the installed function directly. Optional alias registration preserves an already owned name (FR-012). |
-| `Register-ToolWrapper` | Preserve an occupied wrapper name. On invocation consult cached detection and the selected command type with existing fallback lookup; invoke the resolved command object once (FR-011). Missing tools produce the configured warning, explicit installation hint, inferred installation hint, or generic warning. These hints never install a tool. |
-| `New-FragmentCommandProxy` | Require loader support and an explicit or registered fragment mapping. Preserve an existing real function and recognize an existing proxy. On invocation load the command's fragment and call a resolved command with the supplied arguments. A remaining proxy reports the existing structured/unstructured command-not-found error without recursion (FR-009). |
-| `Register-FragmentFunction` | Register a function first, then attempt each nonblank alias. Failure to register the function returns false; successful registration returns true even when an individual alias is already owned. |
+- `Set-AgentModeFunction`: Validate name/body, install a closure globally, and return a boolean or the created
+  script block. Reject conflicting commands except an explicit replacement allowance or promotion of an
+  unowned non-module function from the defining scope. Consume a used allowance. Optional fragment-registry
+  failure cannot invalidate the installed function.
+- `Set-AgentModeAlias`: Preserve an existing alias, function, filter or cmdlet. An external application alone
+  does not block a profile alias. Return boolean or the installed name-to-target description; registry
+  notification is optional.
+- `Register-LazyFunction`: Reject an occupied function name, register an initializer-backed stub, and defer
+  initialization until invocation. After initialization resolve a different function body; an unchanged or
+  missing stub target reports failure instead of recurring (FR-009). Successful calls forward their original
+  arguments; later calls use the installed function directly. Optional alias registration preserves an already
+  owned name (FR-012).
+- `Register-ToolWrapper`: Preserve an occupied wrapper name. On invocation consult cached detection and the
+  selected command type with existing fallback lookup; invoke the resolved command object once (FR-011).
+  Missing tools produce the configured warning, explicit installation hint, inferred installation hint, or
+  generic warning. These hints never install a tool.
+- `New-FragmentCommandProxy`: Require loader support and an explicit or registered fragment mapping. Preserve
+  an existing real function and recognize an existing proxy. On invocation load the command's fragment and
+  call a resolved command with the supplied arguments. A remaining proxy reports the existing
+  structured/unstructured command-not-found error without recursion (FR-009).
+- `Register-FragmentFunction`: Register a function first, then attempt each nonblank alias. Failure to
+  register the function returns false; successful registration returns true even when an individual alias is
+  already owned.
 
 Nine isolated regressions cover and correct failed lazy/proxy initialization
 and a same-named wrapper whose executable becomes available later. Success cases

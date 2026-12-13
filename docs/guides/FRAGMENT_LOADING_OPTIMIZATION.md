@@ -4,9 +4,12 @@ How the profile achieves fast startup through command pre-registration and lazy 
 
 ## How It Works
 
-Fragments register commands when they load, but the command dispatcher needs the registry populated before fragments execute. The loader solves this by **pre-registering** commands from fragment source (AST + regex parsing, with SQLite caching) without executing fragment code, then loading fragments **on demand** when a command is first used.
+Fragments register commands when they load, but the command dispatcher needs the registry populated before
+fragments execute. The loader solves this by **pre-registering** commands from fragment source (AST + regex
+parsing, with SQLite caching) without executing fragment code, then loading fragments **on demand** when a
+command is first used.
 
-```
+```text
 Profile Start
   ↓
 Load bootstrap fragments (required infrastructure)

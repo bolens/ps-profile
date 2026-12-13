@@ -167,8 +167,8 @@ foreach ($ps in $psFiles) {
     try {
         # Extract fragment information
         $purpose = Get-FragmentPurpose -FilePath $ps.FullName -FileInfo $ps -ErrorAction Stop
-        $functions = Get-FragmentFunctions -FilePath $ps.FullName -ErrorAction Stop
-        $enableHelpers = Get-FragmentEnableHelpers -FilePath $ps.FullName -ErrorAction Stop
+        $functions = @(Get-FragmentFunctions -FilePath $ps.FullName -ErrorAction Stop)
+        $enableHelpers = @(Get-FragmentEnableHelpers -FilePath $ps.FullName -ErrorAction Stop)
         
         $fragDuration = ((Get-Date) - $fragStartTime).TotalMilliseconds
         
@@ -210,26 +210,26 @@ foreach ($ps in $psFiles) {
             $displayFileName = $matches[1]
         }
         $minimalContent = @"
-profile.d/$displayFileName
+# profile.d/$displayFileName
 
-Purpose
--------
+## Purpose
+
 See the fragment source file for details.
 
-Usage
------
+## Usage
+
 See the fragment source: ``$displayFileName`` for examples and usage notes.
 
-Functions
----------
+## Functions
+
 (Unable to parse functions - see source file)
 
-Dependencies
-------------
+## Dependencies
+
 None explicit; see the fragment for runtime checks and optional tooling dependencies.
 
-Notes
------
+## Notes
+
 Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.
 "@
         $minimalContent | Out-File -FilePath $mdPath -Encoding utf8 -Force

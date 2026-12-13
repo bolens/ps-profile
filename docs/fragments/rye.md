@@ -1,21 +1,17 @@
-profile.d/rye.ps1
+# profile.d/rye.ps1
 
-Purpose
--------
-See the fragment source file for details.
+## Purpose
 
-Usage
------
+Rye Python packaging and workflow tool
+
+## Usage
+
 See the fragment source: `rye.ps1` for examples and usage notes.
 
-Functions
----------
-(Unable to parse functions - see source file)
+## Dependencies
 
-Dependencies
-------------
 None explicit; see the fragment for runtime checks and optional tooling dependencies.
 
-Notes
------
+## Notes
+
 Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.

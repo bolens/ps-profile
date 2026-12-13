@@ -4,7 +4,7 @@
 
 If you're seeing messages like:
 
-```
+```text
 🐌 Slow command: prompt took 105.34s
 ```
 

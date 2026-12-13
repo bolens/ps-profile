@@ -371,6 +371,7 @@ if (Test-CachedCommand 'docker') {
    ```
 
 4. **Verify lazy loading is working:**
+
    ```powershell
    # Check if Ensure functions are being called
    $env:PS_PROFILE_DEBUG = '1'

@@ -42,7 +42,8 @@ function Get-PesterCiJobs {
                 })
             [pscustomobject]@{
                 Name = $_.Name; Entries = $entries; Count = 1
-                Parallelism = if ($entries[0].Entry.shard -like 'performance-*') { 1 } else { 2 }
+                # Pester's TestRegistry root is shared by processes in one Windows user hive.
+                Parallelism = if ($entries[0].Entry.shard -like 'performance-*' -or $entries[0].Entry.label -eq 'windows-latest') { 1 } else { 2 }
                 Total = ($entries.Seconds | Measure-Object -Sum).Sum
             }
         })
@@ -58,7 +59,7 @@ function Get-PesterCiJobs {
         $bins = @(for ($index = 1; $index -le $platform.Count; $index++) {
                 [pscustomobject]@{
                     label = $first.label; os = $first.os; container = $first.container
-                    job = if ($platform.Parallelism -eq 1) { "performance-$index" } else { "bundle-$index" }
+                    job = if ($first.shard -like 'performance-*') { "performance-$index" } else { "bundle-$index" }
                     maxParallelShards = $platform.Parallelism
                     shards = [System.Collections.Generic.List[string]]::new(); estimatedSeconds = 0.0
                 }

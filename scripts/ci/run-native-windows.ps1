@@ -53,13 +53,11 @@ try {
             $env:PSModulePath = $desktopModulePath
             & $desktopExecutable -NoProfile -NonInteractive -Command 'if ($PSVersionTable.PSVersion.Major -ne 5) { throw "Expected Windows PowerShell 5.1" }; Get-Command Test-Path, Get-Content, ConvertTo-Json -ErrorAction Stop | Out-Null'
             if ($LASTEXITCODE -ne 0) { throw 'Windows PowerShell 5.1 smoke failed.' }
-            & $desktopExecutable -NoProfile -NonInteractive -File "$PSScriptRoot/../checks/validate-profile.ps1" -PowerShellExecutable $desktopExecutable
-            $status = $LASTEXITCODE
+            # Windows PowerShell bootstraps the verified runtime; repository
+            # validation tools and the profile require PowerShell 7+.
             $env:PSModulePath = $coreModulePath
-            if ($status -eq 0) {
-                & (Join-Path $work 'pwsh/pwsh.exe') -NoProfile -NonInteractive -File "$PSScriptRoot/../checks/validate-profile.ps1"
-                $status = $LASTEXITCODE
-            }
+            & (Join-Path $work 'pwsh/pwsh.exe') -NoProfile -NonInteractive -File "$PSScriptRoot/../checks/validate-profile.ps1"
+            $status = $LASTEXITCODE
         }
     }
     finally {

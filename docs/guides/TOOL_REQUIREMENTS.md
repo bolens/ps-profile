@@ -2,18 +2,23 @@
 
 This document lists all tools and packages required or recommended for running the PowerShell profile test suite.
 
-> **See also:** [Testing Guide](TESTING.md) (running tests), [Test Stub Guide](TEST_VERIFICATION_MOCKING_GUIDE.md) (stubbing unavailable tools), [Testing Patterns](../examples/TESTING_PATTERNS.md). Full index: [Related Testing Documentation](TESTING.md#related-testing-documentation).
+> **See also:** [Testing Guide](TESTING.md) (running tests), [Test Stub
+> Guide](TEST_VERIFICATION_MOCKING_GUIDE.md) (stubbing unavailable tools), [Testing
+> Patterns](../examples/TESTING_PATTERNS.md). Full index: [Related Testing
+> Documentation](TESTING.md#related-testing-documentation).
 
 ## Overview
 
-The test suite uses a tool detection framework (`TestSupport/ToolDetection.ps1`) to gracefully handle missing tools. Tests will skip with clear messages when optional tools are missing, and provide installation recommendations.
+The test suite uses a tool detection framework (`TestSupport/ToolDetection.ps1`) to gracefully handle missing
+tools. Tests will skip with clear messages when optional tools are missing, and provide installation
+recommendations.
 
 ### Package manifest files
 
 Install lists live in plain-text manifests (checked by [check-missing-packages.ps1](../../scripts/utils/dependencies/check-missing-packages.ps1)):
 
 | Manifest | Description |
-|----------|-------------|
+| ---------- | ------------- |
 | [requirements.txt](../../requirements.txt) | Python packages (`uv pip install -r requirements.txt`) |
 | [requirements/scoop.txt](../../requirements/scoop.txt) | Windows Scoop packages |
 | [requirements/linux.txt](../../requirements/linux.txt) | Linux packages (`apt`, `pacman`, `dnf` sections) |
@@ -61,88 +66,88 @@ These tools are **optional** but enable additional test coverage:
 
 - **docker** - Container runtime
   - Install: `scoop install docker`
-  - URL: https://www.docker.com/get-started
+  - URL: <https://www.docker.com/get-started>
 - **podman** - Alternative container runtime
   - Install: `scoop install podman`
-  - URL: https://podman.io/getting-started/installation
+  - URL: <https://podman.io/getting-started/installation>
 
 ### Infrastructure & Cloud Tools
 
 - **kubectl** - Kubernetes command-line tool
   - Install: `scoop install kubectl`
-  - URL: https://kubernetes.io/docs/tasks/tools/
+  - URL: <https://kubernetes.io/docs/tasks/tools/>
 - **terraform** - Infrastructure as code
   - Install: `scoop install terraform`
-  - URL: https://www.terraform.io/downloads
+  - URL: <https://www.terraform.io/downloads>
 - **aws** - AWS CLI
   - Install: `scoop install aws`
-  - URL: https://aws.amazon.com/cli/
+  - URL: <https://aws.amazon.com/cli/>
 - **az** - Azure CLI
   - Install: `scoop install azure-cli`
-  - URL: https://docs.microsoft.com/en-us/cli/azure/install-azure-cli
+  - URL: <https://docs.microsoft.com/en-us/cli/azure/install-azure-cli>
 - **gcloud** - Google Cloud SDK
   - Install: `scoop install gcloud`
-  - URL: https://cloud.google.com/sdk/docs/install
+  - URL: <https://cloud.google.com/sdk/docs/install>
 
 ### Terminal & Prompt Tools
 
 - **oh-my-posh** - Prompt framework
   - Install: `scoop install oh-my-posh`
-  - URL: https://ohmyposh.dev/docs/installation
+  - URL: <https://ohmyposh.dev/docs/installation>
 - **starship** - Cross-shell prompt
   - Install: `scoop install starship`
-  - URL: https://starship.rs/guide/#%F0%9F%9A%80-installation
+  - URL: <https://starship.rs/guide/#%F0%9F%9A%80-installation>
 
 ### Modern CLI Tools
 
 - **bat** - Cat clone with syntax highlighting
   - Install: `scoop install bat`
-  - URL: https://github.com/sharkdp/bat
+  - URL: <https://github.com/sharkdp/bat>
 - **fd** - Find alternative
   - Install: `scoop install fd`
-  - URL: https://github.com/sharkdp/fd
+  - URL: <https://github.com/sharkdp/fd>
 - **http** - HTTP client (httpie)
   - Install: `scoop install httpie`
-  - URL: https://httpie.io/
+  - URL: <https://httpie.io/>
 - **zoxide** - Smarter cd command
   - Install: `scoop install zoxide`
-  - URL: https://github.com/ajeetdsouza/zoxide
+  - URL: <https://github.com/ajeetdsouza/zoxide>
 - **delta** - Git diff viewer
   - Install: `scoop install delta`
-  - URL: https://github.com/dandavison/delta
+  - URL: <https://github.com/dandavison/delta>
 - **tldr** - Simplified man pages
   - Install: `scoop install tldr`
-  - URL: https://tldr.sh/
+  - URL: <https://tldr.sh/>
 - **procs** - Modern ps alternative
   - Install: `scoop install procs`
-  - URL: https://github.com/dalance/procs
+  - URL: <https://github.com/dalance/procs>
 - **dust** - Disk usage analyzer
   - Install: `scoop install dust`
-  - URL: https://github.com/bootandy/dust
+  - URL: <https://github.com/bootandy/dust>
 
 ### Development Tools
 
 - **ssh** - Secure shell client
   - Install: `scoop install openssh`
-  - URL: https://www.openssh.com/
+  - URL: <https://www.openssh.com/>
 - **ansible** - Configuration management
   - Install: `pip install ansible`
-  - URL: https://docs.ansible.com/ansible/latest/installation_guide/index.html
+  - URL: <https://docs.ansible.com/ansible/latest/installation_guide/index.html>
 - **gh** - GitHub CLI
   - Install: `scoop install gh`
-  - URL: https://cli.github.com/
+  - URL: <https://cli.github.com/>
 - **wsl** - Windows Subsystem for Linux
   - Install: `wsl --install`
-  - URL: https://docs.microsoft.com/en-us/windows/wsl/install
+  - URL: <https://docs.microsoft.com/en-us/windows/wsl/install>
 
 ### Package Managers
 
 - **pnpm** - Fast, disk space efficient package manager
   - Install: `npm install -g pnpm`
-  - URL: https://pnpm.io/installation
+  - URL: <https://pnpm.io/installation>
 - **uv** - Fast Python package installer
   - Install: `pip install uv`
-  - URL: https://github.com/astral-sh/uv
+  - URL: <https://github.com/astral-sh/uv>
 
 ## Package Requirements
 
@@ -199,11 +204,17 @@ uv pip install -r requirements.txt
 
 ### Scoop Packages (Windows)
 
-Scoop packages are listed in [requirements/scoop.txt](../../requirements/scoop.txt) and checked using `Test-ScoopPackageAvailable` from `TestSupport/TestScoopHelpers.ps1`. The function requires Scoop to be installed.
+Scoop packages are listed in [requirements/scoop.txt](../../requirements/scoop.txt) and checked using
+`Test-ScoopPackageAvailable` from `TestSupport/TestScoopHelpers.ps1`. The function requires Scoop to be
+installed.
 
 ### Linux System Packages
 
-Linux packages are listed in [requirements/linux.txt](../../requirements/linux.txt) with separate sections for **apt** (Debian/Ubuntu), **pacman** (Arch), and **dnf** (Fedora/RHEL). [check-missing-packages.ps1](../../scripts/utils/dependencies/check-missing-packages.ps1) auto-detects the package manager (or uses `$env:PS_SYSTEM_PACKAGE_MANAGER`) and checks the matching section via `Test-LinuxSystemPackageAvailable`.
+Linux packages are listed in [requirements/linux.txt](../../requirements/linux.txt) with separate sections for
+**apt** (Debian/Ubuntu), **pacman** (Arch), and **dnf** (Fedora/RHEL).
+[check-missing-packages.ps1](../../scripts/utils/dependencies/check-missing-packages.ps1) auto-detects the
+package manager (or uses `$env:PS_SYSTEM_PACKAGE_MANAGER`) and checks the matching section via
+`Test-LinuxSystemPackageAvailable`.
 
 **Categories:**
 

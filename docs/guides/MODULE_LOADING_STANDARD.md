@@ -61,7 +61,9 @@ if ($devToolsModulesDir -and -not [string]::IsNullOrWhiteSpace($devToolsModulesD
 
 ### Core Functions
 
-**Location**: `profile.d/bootstrap/ModuleLoading.ps1` — loaded by bootstrap and available to all fragments. Use `Import-FragmentModule` and `Import-FragmentModules` instead of ad-hoc dot-sourcing with nested `Test-Path` checks.
+**Location**: `profile.d/bootstrap/ModuleLoading.ps1` — loaded by bootstrap and available to all fragments.
+Use `Import-FragmentModule` and `Import-FragmentModules` instead of ad-hoc dot-sourcing with nested
+`Test-Path` checks.
 
 #### 1. Import-FragmentModule
 

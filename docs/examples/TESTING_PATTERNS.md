@@ -2,7 +2,10 @@
 
 This guide demonstrates how to write tests following the project's standardized patterns, including test structure, TestSupport usage, and best practices.
 
-> **See also:** [Testing Guide](../guides/TESTING.md) (canonical reference for running tests and runner flags), [Test Stub Guide](../guides/TEST_VERIFICATION_MOCKING_GUIDE.md) (stub APIs), [Coverage Verification](../guides/VERIFY_COVERAGE.md). Full index: [Related Testing Documentation](../guides/TESTING.md#related-testing-documentation).
+> **See also:** [Testing Guide](../guides/TESTING.md) (canonical reference for running tests and runner
+> flags), [Test Stub Guide](../guides/TEST_VERIFICATION_MOCKING_GUIDE.md) (stub APIs), [Coverage
+> Verification](../guides/VERIFY_COVERAGE.md). Full index: [Related Testing
+> Documentation](../guides/TESTING.md#related-testing-documentation).
 
 ## Overview
 

@@ -1,6 +1,8 @@
 # Error Handling Standardization
 
-This document describes the standardized error handling approach implemented in Phase 6, following [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/otel/error-handling/) and the [wide events philosophy](https://loggingsucks.com/).
+This document describes the standardized error handling approach implemented in Phase 6, following
+[OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/otel/error-handling/) and the [wide
+events philosophy](https://loggingsucks.com/).
 
 ## Overview
 
@@ -331,7 +333,7 @@ if ($debugLevel -ge 3) {
 
 ### When to Use Write-Verbose vs Write-Host
 
-#### Use Write-Host For Debug Messages (Level 2+):
+#### Use Write-Host For Debug Messages (Level 2+)
 
 **Standard Practice**: Use `Write-Host` with structured prefixes and color coding for all debug output (Level 2+) to maintain consistency with the profile's debug output style.
 
@@ -368,14 +370,14 @@ if ($debugLevel -ge 3) {
 }
 ```
 
-#### Use Write-Verbose For:
+#### Use Write-Verbose For
 
 1. **Legacy compatibility**: Only when maintaining compatibility with existing code that uses `Write-Verbose`
 2. **Messages that should be suppressed by default**: When you specifically want PowerShell's verbose preference to control visibility
 
 **Note**: New code should prefer `Write-Host` with structured prefixes for consistency with the profile's debug output style.
 
-#### Use Write-Host For User-Facing Messages:
+#### Use Write-Host For User-Facing Messages
 
 1. **User-facing informational messages** (not debug-related):
 
@@ -461,11 +463,13 @@ Write-Host "[debug] Cache hit" -ForegroundColor Green  # Should check debug leve
    - Always use `Write-StructuredError` regardless of debug level
    - Fallback to `Write-Error` only if structured error handling unavailable
    - **Error Display Exception**: When displaying formatted error messages at debug Level 1+, you may use `Write-Host` with `-ForegroundColor Red` to ensure errors are prominently visible:
+
      ```powershell
      if ($debugLevel -ge 1) {
          Write-Host $formattedError -ForegroundColor Red
      }
      ```
+
    - Additional debug details should use `Write-Host` with `-ForegroundColor DarkGray` and level checks
 
 5. **Warnings**:

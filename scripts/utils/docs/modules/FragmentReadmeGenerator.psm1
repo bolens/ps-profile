@@ -43,9 +43,11 @@ function New-FragmentReadmeContent {
         [string]$Purpose,
 
         [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
         [System.Collections.Generic.List[PSCustomObject]]$Functions,
 
         [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
         [string[]]$EnableHelpers
     )
 
@@ -56,24 +58,22 @@ function New-FragmentReadmeContent {
     }
     
     $title = "profile.d/$displayFileName"
-    $underline = '=' * $title.Length
 
     $md = @()
-    $md += $title
-    $md += $underline
+    $md += "# $title"
     $md += ''
-    $md += 'Purpose'
-    $md += '-------'
+    $md += '## Purpose'
+    $md += ''
     $md += $Purpose
     $md += ''
-    $md += 'Usage'
-    $md += '-----'
+    $md += '## Usage'
+    $md += ''
     $md += ('See the fragment source: `{0}` for examples and usage notes.' -f $displayFileName)
 
     if ($Functions.Count -gt 0) {
         $md += ''
-        $md += 'Functions'
-        $md += '---------'
+        $md += '## Functions'
+        $md += ''
         foreach ($f in $Functions) {
             if ($f.Short) {
                 $md += ('- `{0}` — {1}' -f $f.Name, $f.Short)
@@ -86,20 +86,20 @@ function New-FragmentReadmeContent {
 
     if ($EnableHelpers.Count -gt 0) {
         $md += ''
-        $md += 'Enable helpers'
-        $md += '--------------'
+        $md += '## Enable helpers'
+        $md += ''
         foreach ($h in $EnableHelpers) {
             $md += ('- {0} (lazy enabler; imports or config when called)' -f $h)
         }
     }
 
     $md += ''
-    $md += 'Dependencies'
-    $md += '------------'
+    $md += '## Dependencies'
+    $md += ''
     $md += 'None explicit; see the fragment for runtime checks and optional tooling dependencies.'
     $md += ''
-    $md += 'Notes'
-    $md += '-----'
+    $md += '## Notes'
+    $md += ''
     $md += 'Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.'
 
     return $md -join [Environment]::NewLine

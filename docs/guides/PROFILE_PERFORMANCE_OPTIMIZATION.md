@@ -2,11 +2,14 @@
 
 Code-level opportunities to reduce profile startup time.
 
-> **See also:** [Profile Load Time Optimization](PROFILE_LOAD_TIME_OPTIMIZATION.md) for user-facing changes (disabling fragments, environment variables). [ARCHITECTURE.md](../../ARCHITECTURE.md) documents optimizations already in the loader (caching, lazy git hash, dependency parsing cache, and similar).
+> **See also:** [Profile Load Time Optimization](PROFILE_LOAD_TIME_OPTIMIZATION.md) for user-facing changes
+> (disabling fragments, environment variables). [ARCHITECTURE.md](../../ARCHITECTURE.md) documents
+> optimizations already in the loader (caching, lazy git hash, dependency parsing cache, and similar).
 
 ## Executive Summary
 
-The profile loader already implements several performance optimizations (lazy loading, caching, dependency parsing cache). However, there are additional opportunities to reduce startup time, particularly in:
+The profile loader already implements several performance optimizations (lazy loading, caching, dependency
+parsing cache). However, there are additional opportunities to reduce startup time, particularly in:
 
 1. **Collection filtering operations** - Multiple `Where-Object` calls that could be optimized
 2. **Module import overhead** - Redundant `Test-Path` and `Import-Module` calls
@@ -334,4 +337,6 @@ The profile loader is already well-optimized with caching and lazy loading. The 
 2. **Improving lookup performance** - Using HashSets and dictionaries for O(1) lookups
 3. **Caching module imports** - Reducing redundant filesystem operations
 
-These optimizations should provide measurable improvements, especially for profiles with many fragments (80+ fragments). The most impactful changes are in the profile loader itself (#1, #2, #3), which affects every profile load.
+These optimizations should provide measurable improvements, especially for profiles with many fragments (80+
+fragments). The most impactful changes are in the profile loader itself (#1, #2, #3), which affects every
+profile load.

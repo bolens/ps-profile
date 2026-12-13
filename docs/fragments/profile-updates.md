@@ -1,21 +1,17 @@
-profile.d/profile-updates.ps1
+# profile.d/profile-updates.ps1
 
-Purpose
--------
-See the fragment source file for details.
+## Purpose
 
-Usage
------
+Profile update checker with changelog display
+
+## Usage
+
 See the fragment source: `profile-updates.ps1` for examples and usage notes.
 
-Functions
----------
-(Unable to parse functions - see source file)
+## Dependencies
 
-Dependencies
-------------
 None explicit; see the fragment for runtime checks and optional tooling dependencies.
 
-Notes
------
+## Notes
+
 Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.

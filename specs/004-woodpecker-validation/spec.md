@@ -21,7 +21,10 @@ again on merged main before considering any retirement of hosted jobs.
 
 Run every canonical Windows bundle, serial performance bundle and Arch bundle
 with the same isolated shard runner. Keep job-private checksum-verified runtimes,
-Pester and analyzer modules; validate Windows PowerShell 5.1 and current PowerShell.
+Pester and analyzer modules. Run bootstrap and its host smoke in Windows
+PowerShell 5.1, then validate the profile and tooling in verified PowerShell 7+,
+the documented product minimum. Serialize Windows Pester shards because their
+TestRegistry roots share one user hive; preserve every shard and bundle identity.
 Retain opaque XML/coverage and failure reports using the shared immutable codec.
 Forks require approval before execution on the Windows VM local backend.
 Require same-head native platform checks, retained report round trips and genuine

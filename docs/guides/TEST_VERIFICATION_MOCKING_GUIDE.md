@@ -2,7 +2,9 @@
 
 This guide documents how to use the TestSupport stub helpers when fixing and improving tests. The suite no longer uses Pester `Mock` for command availability, network, or filesystem operations.
 
-> **See also:** [Testing Guide](TESTING.md) (structure and running tests), [Testing Patterns](../examples/TESTING_PATTERNS.md) (code examples), [Tool Requirements](TOOL_REQUIREMENTS.md) (optional tools). Full index: [Related Testing Documentation](TESTING.md#related-testing-documentation).
+> **See also:** [Testing Guide](TESTING.md) (structure and running tests), [Testing
+> Patterns](../examples/TESTING_PATTERNS.md) (code examples), [Tool Requirements](TOOL_REQUIREMENTS.md)
+> (optional tools). Full index: [Related Testing Documentation](TESTING.md#related-testing-documentation).
 
 Load TestSupport once per file:
 
