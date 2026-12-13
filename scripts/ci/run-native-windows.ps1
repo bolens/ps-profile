@@ -4,9 +4,14 @@
     Runs a canonical Windows job with verified, job-private tools.
 .PARAMETER Job
     Canonical bundle or performance job name.
+.PARAMETER Supplement
+    Optional native acceptance or dependency-report group using the verified tools.
 #>
 [CmdletBinding()]
-param([ValidatePattern('^(bundle|performance)-[1-8]$')][string]$Job = 'bundle-1')
+param(
+    [ValidatePattern('^(bundle|performance)-[1-8]$')][string]$Job = 'bundle-1',
+    [ValidateSet('', 'windows', 'dependencies')][string]$Supplement = ''
+)
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $work = Join-Path ([IO.Path]::GetTempPath()) ('ps-native-' + [guid]::NewGuid().ToString('N'))
@@ -46,6 +51,11 @@ try {
     }
     $output = Join-Path $work 'reports'
     New-Item -ItemType Directory -Path $output | Out-Null
+    if ($Supplement) {
+        & (Join-Path $work 'python/python.exe') "$PSScriptRoot/run-native-extras.py" $Supplement
+        $status = $LASTEXITCODE
+    }
+    else {
     try {
         & (Join-Path $work 'pwsh/pwsh.exe') -NoLogo -NoProfile -NonInteractive -File "$PSScriptRoot/run-native-pester.ps1" -Platform windows-latest -Job $Job -OutputPath $output
         $status = $LASTEXITCODE
@@ -63,6 +73,7 @@ try {
     finally {
         & (Join-Path $work 'python/python.exe') "$PSScriptRoot/publish-native-reports.py" $output --repo 39 --label "pester-windows-$Job"
         if ($LASTEXITCODE -ne 0) { $status = 1 }
+    }
     }
 }
 catch { Write-Error -ErrorRecord $_ -ErrorAction Continue; $status = 1 }

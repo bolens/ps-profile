@@ -1,0 +1,77 @@
+name: Publish native PR feedback
+
+on:
+  schedule:
+    - cron: '9,39 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: native-feedback-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'bolens/ps-profile' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Restore this trusted workflow's last successful state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: bolens/ps-profile
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-feedback/state"
+          run_id=$(gh run list --workflow native-feedback-publication.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name native-feedback-state --dir "$RUNNER_TEMP/native-feedback/state"
+          fi
+      - name: Collect only opaque native feedback packets
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --proto '=https' \
+            https://raw.githubusercontent.com/bolens/.github/e77bc03c3ac4c41c651dcc4336a219f73496a49e/scripts/native-reports.py \
+            --output "$RUNNER_TEMP/native-feedback/collector.py"
+          echo '0b1f8526fde898bd58c5847dd5371ade284ddbe1f11cbe97bebf0d75d6e6bff4  '"$RUNNER_TEMP/native-feedback/collector.py" | sha256sum --check --strict
+          python3 "$RUNNER_TEMP/native-feedback/collector.py" collect --repo 39 --label dependencies --label metrics --label policy --label windows \
+            --output "$RUNNER_TEMP/native-feedback/reports" \
+            --state "$RUNNER_TEMP/native-feedback/state/collection.json" \
+            --next-state "$RUNNER_TEMP/native-feedback/next-collection.json"
+      - name: Validate current PR identities and publish feedback
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/publish-native-feedback.py \
+            --reports "$RUNNER_TEMP/native-feedback/reports" \
+            --receipt "$RUNNER_TEMP/native-feedback/publication-receipt.json"
+      - name: Retain source identities and publication receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-feedback-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/native-feedback/reports
+            ${{ runner.temp }}/native-feedback/publication-receipt.json
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Stage state only after evidence retention succeeds
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-feedback/next-state"
+          cp "$RUNNER_TEMP/native-feedback/next-collection.json" "$RUNNER_TEMP/native-feedback/next-state/collection.json"
+      - name: Commit successful collection and publication state
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-feedback-state
+          path: ${{ runner.temp }}/native-feedback/next-state
+          retention-days: 90
+          if-no-files-found: error

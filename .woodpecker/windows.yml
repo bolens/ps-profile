@@ -1,0 +1,13 @@
+when:
+  - event: push
+    branch: main
+  - event: [pull_request, manual]
+labels:
+  platform: windows/amd64
+  backend: local
+steps:
+  - name: windows
+    image: powershell
+    commands:
+      - powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/ci/run-native-windows.ps1 -Supplement windows
+      - if ($${LASTEXITCODE} -ne 0) { exit $${LASTEXITCODE} }
