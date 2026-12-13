@@ -1,0 +1,15 @@
+when:
+  - event: push
+    branch: main
+  - event: [pull_request, manual]
+  - event: cron
+    cron: dependency-weekly
+labels:
+  platform: windows/amd64
+  backend: local
+steps:
+  - name: dependencies
+    image: powershell
+    commands:
+      - powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File scripts/ci/run-native-windows.ps1 -Supplement dependencies
+      - if ($${LASTEXITCODE} -ne 0) { exit $${LASTEXITCODE} }
