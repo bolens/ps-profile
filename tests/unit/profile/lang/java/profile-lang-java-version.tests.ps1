@@ -37,7 +37,7 @@ function global:New-TestJavaInstallation {
 using System;
 public static class JavaStub {
     public static void Main(string[] args) {
-        Console.Error.WriteLine("openjdk version `"$Version.0.1`"");
+        Console.Error.WriteLine("openjdk version " + (char)34 + "$Version.0.1" + (char)34);
     }
 }
 "@
