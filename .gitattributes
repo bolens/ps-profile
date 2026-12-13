@@ -19,3 +19,5 @@ justfile text eol=lf
 Justfile text eol=lf
 Makefile text eol=lf
 *.mk text eol=lf
+# Preserve upstream Go patch context byte for byte.
+vendor/container-libs/*.patch whitespace=-space-before-tab

@@ -241,17 +241,19 @@ Describe 'Preference-Aware Install Hints - Integration Tests (Fallback Chains)' 
             }
         }
         
-        It 'Shows multiple fallback options when preferred unavailable' {
-            if ($IsWindows -or $PSVersionTable.PSVersion.Major -lt 6) {
-                $env:PS_SYSTEM_PACKAGE_MANAGER = 'nonexistent-pm'
-                $result = Get-SystemPackageManagerFallbackChain -ToolName 'test-tool' -Platform 'Windows' -PreferredManager 'nonexistent-pm'
-                # Should still provide fallback options
-                if ($result.FallbackChain) {
-                    $result.FallbackChain | Should -Match 'or:'
-                }
-            }
+        It 'Shows multiple available fallback options when preferred unavailable' {
+            Mock Test-CommandAvailable { $CommandName -in @('scoop', 'winget') }
+            $result = Get-SystemPackageManagerFallbackChain -ToolName 'test-tool' -Platform 'Windows' -PreferredManager 'nonexistent-pm'
+            $result.FallbackChain | Should -Match 'scoop install test-tool'
+            $result.FallbackChain | Should -Match 'or: winget install test-tool'
         }
-        
+
+        It 'Returns the sole available fallback without inventing alternatives' {
+            Mock Test-CommandAvailable { $CommandName -eq 'scoop' }
+            $result = Get-SystemPackageManagerFallbackChain -ToolName 'test-tool' -Platform 'Windows' -PreferredManager 'nonexistent-pm'
+            $result.FallbackChain | Should -Be 'scoop install test-tool'
+        }
+
         It 'Returns fallback chain for Linux platform' {
             if ($IsLinux) {
                 $result = Get-SystemPackageManagerFallbackChain -ToolName 'test-tool' -Platform 'Linux'

@@ -19,3 +19,11 @@ native checks and isolated full checks, and any unavailable macOS/Apple evidence
 CI uses affected-path selection, cancellation of superseded runs, and an aggregate gate that fails when
 selected validation fails. Follow the repository playbook for focused tooling commits and protected delivery.
 Development tooling alone must not trigger a semantic product release.
+
+## Native packaging cutover
+
+Build all three editor variants and the Nix image on the isolated native runner.
+Preserve unprivileged setup and existing image acceptance commands. Require explicit
+review receipts and immutable SHA refs for PR builds, then a genuine protected
+main rebuild. Retire automatic hosted image checks only after exact-head native
+acceptance; preserve metadata and publication authority separately.

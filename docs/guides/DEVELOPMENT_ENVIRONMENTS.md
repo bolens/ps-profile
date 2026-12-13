@@ -39,3 +39,20 @@ currently validates this environment on Linux.
 The workflow filters affected paths and cancels superseded runs. Its aggregate check rejects selected-job
 failures. See [the release playbook](../../RELEASING.md) for protected delivery and semantic-release behavior.
 Development-tooling-only commits use the appropriate non-release Conventional Commit type.
+
+## Native image acceptance
+
+The capacity-one packaging VM builds the Debian, Ubuntu and Arch editor images
+and runs their unprivileged setup, Markdown and unit-library checks. A fourth step
+builds and exercises the Nix development image through the existing container
+helper. Images and source copies belong to the invocation and are cleaned up.
+
+Protected main runs qualify the merged result. A maintainer reviews a canonical
+PR commit and invokes `workspace-fleet native-promote bolens/ps-profile PR
+--reviewed-head FULL_SHA` on the controller host. Admission requires its private
+host receipt, the exact immutable `ci/packaging/FULL_SHA` ref, and live GitHub
+update/deletion restrictions with no bypass actors. Direct ref creation grants
+no runner authorization. The server binds repository, event and branch. A new
+PR head requires a new review and native packaging pass. The controller serializes
+packaging with lin02 and drains active work before shutdown; guest jobs receive
+no publication credentials.

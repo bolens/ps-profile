@@ -26,7 +26,7 @@ function global:New-TestJavaInstallation {
         [string]$Version = '17'
     )
 
-    $jdkHome = Join-Path $script:TestRoot "jdk-$Version"
+    $jdkHome = Join-Path $script:TestRoot "jdk-$Version-$([Guid]::NewGuid().ToString('N'))"
     $binDir = Join-Path $jdkHome 'bin'
     New-Item -ItemType Directory -Path $binDir -Force | Out-Null
 
@@ -41,34 +41,23 @@ public static class JavaStub {
     }
 }
 "@
-        $compiled = $false
-        try {
-            Add-Type -TypeDefinition $code -OutputAssembly $javaPath -OutputType ConsoleApplication -ErrorAction Stop
-            $compiled = $true
-        }
-        catch {
-            # pwsh 7.4+ / CoreCLR often rejects OutputType ConsoleApplication.
-            # Prefer a real java.exe from the host (CI toolcache) when available.
-            $realJavaCandidates = @(
-                $(if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin' 'java.exe' } else { $null })
-                $(if ($env:JDK_HOME) { Join-Path $env:JDK_HOME 'bin' 'java.exe' } else { $null })
-                (Get-Command java.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue)
-            ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
-
-            $realJava = $realJavaCandidates | Select-Object -First 1
-            if ($realJava) {
-                Copy-Item -LiteralPath $realJava -Destination $javaPath -Force
-                $compiled = $true
-            }
-            else {
-                Set-Content -Path (Join-Path $binDir 'java-stub-error.txt') -Value $_.Exception.Message
-                throw
-            }
-        }
-
-        if (-not $compiled -or -not (Test-Path -LiteralPath $javaPath)) {
+        # CoreCLR cannot emit a Windows console executable. The supported
+        # Windows host includes Desktop PowerShell and its .NET Framework compiler.
+        $compiler = Join-Path $env:WINDIR 'System32/WindowsPowerShell/v1.0/powershell.exe'
+        $sourcePath = Join-Path $binDir 'JavaStub.cs'
+        $compilerPath = Join-Path $binDir 'compile-java-stub.ps1'
+        Set-Content -LiteralPath $sourcePath -Value $code
+        Set-Content -LiteralPath $compilerPath -Value @'
+param([string]$Source, [string]$Output)
+$ErrorActionPreference = 'Stop'
+Add-Type -Path $Source -OutputAssembly $Output -OutputType ConsoleApplication
+'@
+        & $compiler -NoProfile -NonInteractive -File $compilerPath -Source $sourcePath -Output $javaPath
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $javaPath)) {
             throw "Failed to create test java.exe at $javaPath"
         }
+        Remove-Item -LiteralPath $sourcePath, $compilerPath
+
     }
     else {
         $javaPath = Join-Path $binDir 'java'
