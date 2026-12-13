@@ -1,0 +1,14 @@
+# Trusted native Windows VM: fork jobs require repository approval.
+labels:
+  platform: windows/amd64
+  backend: local
+when:
+  - event: push
+    branch: main
+  - event: [pull_request, manual]
+steps:
+  - name: pester-windows-bundle-6
+    image: powershell
+    commands:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/ci/run-native-windows.ps1 -Job bundle-6
+      - if ($${LASTEXITCODE} -ne 0) { exit $${LASTEXITCODE} }

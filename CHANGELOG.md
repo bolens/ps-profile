@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve literal environment values, guard lazy command recursion, and propagate failed coverage tests.
+
+### Added
+
+- Provide a pinned development environment and native CI report retention across Linux, Arch and Windows.
+
 ## [1.10.12] - 2026-08-08
 ### Fixed
 

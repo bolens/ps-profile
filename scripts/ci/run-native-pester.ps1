@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Runs one complete Linux shadow bundle from the canonical shared planner.
+    Runs one complete native platform bundle from the canonical shared planner.
 .PARAMETER Bundle
     Stable Linux bundle number; no changed-path or failed-Git fallback.
 .PARAMETER OutputPath
@@ -12,6 +12,8 @@
 [CmdletBinding()]
 param(
     [ValidateRange(1, 8)][int]$Bundle = 1,
+    [ValidateSet("ubuntu-latest", "windows-latest", "arch-latest")][string]$Platform = "ubuntu-latest",
+    [ValidatePattern("^(bundle|performance)-[1-8]$")][string]$Job = "",
     [string]$OutputPath,
     [switch]$PlanOnly
 )
@@ -26,17 +28,18 @@ try {
     Import-Module (Join-Path $quality 'modules/PesterCiShardFilter.psm1') -DisableNameChecking -ErrorAction Stop
     Import-Module (Join-Path $quality 'modules/PesterCiJobs.psm1') -DisableNameChecking -ErrorAction Stop
     $all = @(Get-PesterCiAllShards)
-    $jobs = @(Get-PesterCiJobs -Shards $all | Where-Object { $_.label -eq 'ubuntu-latest' } | Sort-Object job)
-    $expected = @(Get-PesterCiShardMatrix -Shards $all | Where-Object { $_.label -eq 'ubuntu-latest' } | ForEach-Object shard | Sort-Object -Unique)
+    $jobs = @(Get-PesterCiJobs -Shards $all | Where-Object { $_.label -eq $Platform } | Sort-Object job)
+    $expected = @(Get-PesterCiShardMatrix -Shards $all | Where-Object { $_.label -eq $Platform } | ForEach-Object shard | Sort-Object -Unique)
     $actual = @($jobs | ForEach-Object shards)
-    if ($jobs.Count -ne 8 -or $expected.Count -ne 48 -or $actual.Count -ne 48 -or @($actual | Sort-Object -Unique).Count -ne 48 -or @(Compare-Object $expected ($actual | Sort-Object)).Count -ne 0) {
-        throw 'Canonical Linux inventory must contain exactly eight disjoint bundles covering all 48 shards.'
+    if ($jobs.Count -eq 0 -or $actual.Count -ne $expected.Count -or @($actual | Sort-Object -Unique).Count -ne $expected.Count -or @(Compare-Object $expected ($actual | Sort-Object)).Count -ne 0) {
+        throw 'Native inventory must contain disjoint bundles covering every canonical platform shard.'
     }
     if ($PlanOnly) { $jobs | ConvertTo-Json -Depth 8; return }
     if ($PSVersionTable.PSVersion.ToString() -ne '7.6.10') { throw 'PowerShell 7.6.10 is required.' }
     if ([string]::IsNullOrWhiteSpace($OutputPath)) { throw 'OutputPath is required for execution.' }
-    $job = @($jobs | Where-Object job -EQ "bundle-$Bundle")
-    if ($job.Count -ne 1 -or $job[0].maxParallelShards -ne 2) { throw 'Invalid canonical Linux bundle.' }
+    $jobName = if ($Job) { $Job } else { "bundle-$Bundle" }
+    $job = @($jobs | Where-Object job -EQ $jobName)
+    if ($job.Count -ne 1) { throw 'Invalid canonical native job.' }
     $revision = & git -C $root rev-parse HEAD
     if ($LASTEXITCODE -ne 0 -or $revision -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve actual source HEAD.' }
     if ($env:CI_COMMIT_SHA -and $revision -ne $env:CI_COMMIT_SHA) {
@@ -45,7 +48,7 @@ try {
     Write-Host ('NATIVE_PESTER_PLAN ' + (@{ revision = $revision; bundle = $Bundle; shards = @($job[0].shards); runtime = $PSVersionTable.PSVersion.ToString() } | ConvertTo-Json -Compress))
     # Match the hosted runner's CI checks in the shared test suite.
     $env:CI = 'true'
-    & (Join-Path $PSHOME 'pwsh') -NoLogo -NoProfile -NonInteractive -File (Join-Path $quality 'run-pester-ci-job.ps1') -ShardsJson (ConvertTo-Json -InputObject @($job[0].shards) -Compress) -RepoRoot $root -OutputPath $OutputPath -MaxParallelShards 2
+    & (Join-Path $PSHOME 'pwsh') -NoLogo -NoProfile -NonInteractive -File (Join-Path $quality 'run-pester-ci-job.ps1') -ShardsJson (ConvertTo-Json -InputObject @($job[0].shards) -Compress) -RepoRoot $root -OutputPath $OutputPath -MaxParallelShards $job[0].maxParallelShards
     $status = $LASTEXITCODE
     if ($status -ne 0) { Exit-WithCode -ExitCode $status }
     $summary = @(Get-Content (Join-Path $OutputPath 'summary.json') -Raw | ConvertFrom-Json)

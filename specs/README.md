@@ -10,3 +10,5 @@ Installation validation alone does not establish feature completion.
 - [003-cleanup-config-preservation](003-cleanup-config-preservation/spec.md): existing feature specification.
 
 - [Portable Woodpecker validation](004-woodpecker-validation/spec.md) - planned native CI transition.
+
+- [Portable development environments](005-development-environments/spec.md): [plan](005-development-environments/plan.md), [tasks](005-development-environments/tasks.md).

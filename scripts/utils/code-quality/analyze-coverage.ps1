@@ -50,7 +50,8 @@ if (-not (Test-Path $_ewcLibPath)) {
 if (Test-Path $_ewcLibPath) {
     Import-Module $_ewcLibPath -DisableNameChecking -ErrorAction Stop
     Import-LibModule -ModuleName 'ExitCodes' -ScriptPath $PSScriptRoot -DisableNameChecking -Global
-} else {
+}
+else {
     function script:Exit-WithCode { param([object]$ExitCode, [string]$Message) if ($Message) { Write-Host $Message }; exit [int]$ExitCode }
     enum ExitCode { Success = 0; ValidationFailure = 1; SetupError = 2; OtherError = 3 }
 }
@@ -147,21 +148,22 @@ foreach ($p in $Path) {
             # 3. Pattern matching fails to find the correct source file
             $testToSourceMappings = @{
                 # Module Loading tests
-                'profile-module-loading'            = @('ModuleLoading.ps1')
-                'profile-module-loading-additional' = @('ModuleLoading.ps1')
-                'module-loading-standard'           = @('ModuleLoading.ps1')
+                'profile-module-loading'              = @('ModuleLoading.ps1')
+                'profile-module-loading-additional'   = @('ModuleLoading.ps1')
+                'module-loading-standard'             = @('ModuleLoading.ps1')
                 
                 # Function Registration tests
-                'profile-tool-wrapper'              = @('FunctionRegistration.ps1')
+                'profile-tool-wrapper'                = @('FunctionRegistration.ps1')
+                'profile-bootstrap-deferred-failures' = @('FunctionRegistration.ps1')
                 
                 # Bootstrap integration tests (test multiple files)
-                'helper-functions'                  = @('FunctionRegistration.ps1', 'CommandCache.ps1', 'ModulePathCache.ps1')
-                'load-idempotency'                  = @('FunctionRegistration.ps1')
-                'load-performance'                  = @('FunctionRegistration.ps1', 'CommandCache.ps1')
-                'scoping'                           = @('FunctionRegistration.ps1')
+                'helper-functions'                    = @('FunctionRegistration.ps1', 'CommandCache.ps1', 'ModulePathCache.ps1')
+                'load-idempotency'                    = @('FunctionRegistration.ps1')
+                'load-performance'                    = @('FunctionRegistration.ps1', 'CommandCache.ps1')
+                'scoping'                             = @('FunctionRegistration.ps1')
                 
                 # Command/Cache tests
-                'library-command'                   = @('CommandCache.ps1')
+                'library-command'                     = @('CommandCache.ps1')
             }
             
             # Check for direct mappings first
@@ -199,8 +201,8 @@ foreach ($p in $Path) {
                     catch {
                         if (Get-Command Write-StructuredWarning -ErrorAction SilentlyContinue) {
                             Write-StructuredWarning -Message "Failed to find source file" -OperationName 'coverage.analyze.find-source' -Context @{
-                                source_name = $sourceName
-                                profile_dir = $profileDir
+                                source_name     = $sourceName
+                                profile_dir     = $profileDir
                                 scripts_lib_dir = $scriptsLibDir
                             } -Code 'SourceFileSearchFailed'
                         }
@@ -244,8 +246,8 @@ foreach ($p in $Path) {
                     catch {
                         if (Get-Command Write-StructuredWarning -ErrorAction SilentlyContinue) {
                             Write-StructuredWarning -Message "Failed to search for source files with pattern" -OperationName 'coverage.analyze.find-source-pattern' -Context @{
-                                pattern = $pattern
-                                profile_dir = $profileDir
+                                pattern         = $pattern
+                                profile_dir     = $profileDir
                                 scripts_lib_dir = $scriptsLibDir
                             } -Code 'SourceFilePatternSearchFailed'
                         }
@@ -307,7 +309,7 @@ if ($sourceFiles.Count -gt 0 -and $testFiles.Count -eq 0) {
         # Most source files follow patterns (e.g., ModuleLoading.ps1 → profile-module-loading*.tests.ps1).
         $sourceToTestMappings = @{
             'ModuleLoading'        = @('profile-module-loading*.tests.ps1', 'profile-module-loading-additional*.tests.ps1', 'module-loading-standard*.tests.ps1')
-            'FunctionRegistration' = @('profile-tool-wrapper*.tests.ps1', 'helper-functions*.tests.ps1', 'load-idempotency*.tests.ps1', 'load-performance*.tests.ps1', 'scoping*.tests.ps1')
+            'FunctionRegistration' = @('profile-tool-wrapper*.tests.ps1', 'helper-functions*.tests.ps1', 'load-idempotency*.tests.ps1', 'load-performance*.tests.ps1', 'scoping*.tests.ps1', 'profile-bootstrap-deferred-failures.tests.ps1', 'profile-bootstrap-function-registration*.tests.ps1', 'profile-function-registration*.tests.ps1', 'profile-register-lazy-function*.tests.ps1')
             'CommandCache'         = @('library-command*.tests.ps1', 'helper-functions*.tests.ps1', 'load-performance*.tests.ps1')
             'ModulePathCache'      = @('helper-functions*.tests.ps1')
             'CacheKey'             = @('library-cache-key*.tests.ps1')
@@ -343,8 +345,8 @@ if ($sourceFiles.Count -gt 0 -and $testFiles.Count -eq 0) {
             catch {
                 if (Get-Command Write-StructuredWarning -ErrorAction SilentlyContinue) {
                     Write-StructuredWarning -Message "Failed to find test files with pattern" -OperationName 'coverage.analyze.find-test-pattern' -Context @{
-                        pattern = $pattern
-                        tests_root = $testsRoot
+                        pattern     = $pattern
+                        tests_root  = $testsRoot
                         source_file = $sourceFile.Name
                     } -Code 'TestFilePatternSearchFailed'
                 }
@@ -356,11 +358,11 @@ if ($sourceFiles.Count -gt 0 -and $testFiles.Count -eq 0) {
 # Remove duplicates and transient staged test copies. Test artifacts are outputs,
 # never discovery roots, even when they contain files named *.tests.ps1.
 $testFiles = @($testFiles |
-    Where-Object {
-        $relativeTestPath = [System.IO.Path]::GetRelativePath($testsRoot, $_.FullName) -replace '\\', '/'
-        $relativeTestPath -notmatch '^(test-artifacts|test-data)/'
-    } |
-    Select-Object -Unique)
+        Where-Object {
+            $relativeTestPath = [System.IO.Path]::GetRelativePath($testsRoot, $_.FullName) -replace '\\', '/'
+            $relativeTestPath -notmatch '^(test-artifacts|test-data)/'
+        } |
+        Select-Object -Unique)
 $sourceFiles = @($sourceFiles | Select-Object -Unique)
 
 $discoveryDuration = ((Get-Date) - $discoveryStartTime).TotalMilliseconds
@@ -663,7 +665,7 @@ if ($result.FailedCount -gt 0) {
 
 # Exit with appropriate code
 $exitCode = 0
-if ($result.FailedCount -gt 0 -and -not $hasCoverage) {
+if ($result.FailedCount -gt 0) {
     $exitCode = 1
 }
 elseif ($hasCoverage) {
