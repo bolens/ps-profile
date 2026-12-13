@@ -9,8 +9,8 @@ import sys
 import tempfile
 import urllib.request
 
-REVISION = 'e590340a06e61715d3800118f488a34bc7e6e1df'
-DIGEST = '69b2031a2b059c2589677ef72874e7b70afcb33584457e889b4c685ba863a06e'
+REVISION = '7f876e43e5e3ce77be467d6b83b883d856ebce1f'
+DIGEST = '105956dd5675499bce2665187f04de196916d11a1d67c64fe598363ad8aee0e6'
 
 
 def main():

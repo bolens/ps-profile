@@ -13,7 +13,7 @@
 param(
     [ValidateRange(1, 8)][int]$Bundle = 1,
     [ValidateSet("ubuntu-latest", "windows-latest", "arch-latest")][string]$Platform = "ubuntu-latest",
-    [ValidatePattern("^(bundle|performance)-[1-8]$")][string]$Job = "",
+    [Alias("Job")][ValidatePattern("^(bundle|performance)-[1-8]$")][string]$JobName = "",
     [string]$OutputPath,
     [switch]$PlanOnly
 )
@@ -34,12 +34,12 @@ try {
     if ($jobs.Count -eq 0 -or $actual.Count -ne $expected.Count -or @($actual | Sort-Object -Unique).Count -ne $expected.Count -or @(Compare-Object $expected ($actual | Sort-Object)).Count -ne 0) {
         throw 'Native inventory must contain disjoint bundles covering every canonical platform shard.'
     }
+    $resolvedJobName = if ($JobName) { $JobName } else { "bundle-$Bundle" }
+    $job = @($jobs | Where-Object job -EQ $resolvedJobName)
+    if ($job.Count -ne 1) { throw 'Invalid canonical native job.' }
     if ($PlanOnly) { $jobs | ConvertTo-Json -Depth 8; return }
     if ($PSVersionTable.PSVersion.ToString() -ne '7.6.10') { throw 'PowerShell 7.6.10 is required.' }
     if ([string]::IsNullOrWhiteSpace($OutputPath)) { throw 'OutputPath is required for execution.' }
-    $jobName = if ($Job) { $Job } else { "bundle-$Bundle" }
-    $job = @($jobs | Where-Object job -EQ $jobName)
-    if ($job.Count -ne 1) { throw 'Invalid canonical native job.' }
     $revision = & git -C $root rev-parse HEAD
     if ($LASTEXITCODE -ne 0 -or $revision -notmatch '^[0-9a-f]{40}$') { throw 'Cannot resolve actual source HEAD.' }
     if ($env:CI_COMMIT_SHA -and $revision -ne $env:CI_COMMIT_SHA) {

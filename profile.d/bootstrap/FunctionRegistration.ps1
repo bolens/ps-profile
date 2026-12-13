@@ -340,15 +340,15 @@ function global:Register-ToolWrapper {
         if (Get-Command Test-CachedCommand -ErrorAction SilentlyContinue) {
             $commandAvailable = Test-CachedCommand -Name $captured.CommandName
             if ($commandAvailable) {
-                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue
+                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue | Select-Object -First 1
             }
             else {
                 # Test-CachedCommand returned false, but try Get-Command anyway as fallback
                 # (Test-CachedCommand might not find cmdlets/functions that Get-Command can find)
                 # Try with specified CommandType first, then without restriction if that fails
-                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue
+                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue | Select-Object -First 1
                 if (-not $commandInfo) {
-                    $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue
+                    $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue | Select-Object -First 1
                 }
                 $commandAvailable = $null -ne $commandInfo
             }
@@ -356,9 +356,9 @@ function global:Register-ToolWrapper {
         else {
             # Fallback to Get-Command directly
             # Try with specified CommandType first, then without restriction if that fails
-            $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue
+            $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $commandInfo) {
-                $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue
+                $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue | Select-Object -First 1
             }
             $commandAvailable = $null -ne $commandInfo
         }
