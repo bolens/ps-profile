@@ -1,0 +1,24 @@
+# Shadow only: retain all hosted Pester jobs and existing protections.
+when:
+  - event: push
+    branch: main
+  - event: [pull_request, manual]
+labels:
+  platform: linux/amd64
+  backend: docker
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git@sha256:9802cb7852dcf31f9c5c1d1ddeadfb9002d4fae85751f7b6a792eedb267bcc59
+    settings:
+      depth: 0
+      partial: false
+steps:
+  - name: validation-arch
+    image: docker.io/library/archlinux:latest@sha256:d4594bb2300cba11f41c2f27923eb56f63d9988909c402f9c95517d1e362c899
+    environment:
+      DEBIAN_FRONTEND: noninteractive
+      POWERSHELL_TELEMETRY_OPTOUT: '1'
+      DOTNET_PROCESSOR_COUNT: '2'
+    commands:
+      - bash scripts/ci/setup-native-pester.sh
+      - bash scripts/ci/run-native-validation.sh validation-arch

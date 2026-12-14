@@ -109,20 +109,21 @@ foreach ($hf in $hookFiles) {
     $name = [System.IO.Path]::GetFileNameWithoutExtension($hf.Name)
     $target = Join-Path $gitHooksDir $name
 
-    # Create a small wrapper that invokes the canonical script under scripts/git/hooks/
-    # (pre-push resolves the repo via Get-RepoRoot from that path — do not copy .ps1 into .git/hooks).
+    # Common hooks serve every linked checkout; resolve the active root at invocation.
     $psExe = Get-PowerShellExecutable
-    $hookScriptPath = Join-Path $repoRoot 'scripts' 'git' 'hooks' $hf.Name
     $psExeLiteral = $psExe -replace "'", "''"
-    $hookScriptLiteral = $hookScriptPath -replace "'", "''"
+    $hookRelative = "scripts/git/hooks/$($hf.Name)" -replace "'", "''"
     $wrapperContent = @"
 #!/bin/sh
-exec '$psExeLiteral' -NoProfile -File '$hookScriptLiteral' `"`$@`"
+repo_root=`$(git rev-parse --show-toplevel) || exit `$?
+exec '$psExeLiteral' -NoProfile -File "`$repo_root/$hookRelative" `"`$@`"
 "@
     if (Test-IsWindows) {
         $wrapperContent = @"
 #!/usr/bin/env pwsh
-& '$psExeLiteral' -NoProfile -File '$hookScriptLiteral' @args
+`$repoRoot = & git rev-parse --show-toplevel
+if (`$LASTEXITCODE -ne 0) { exit `$LASTEXITCODE }
+& '$psExeLiteral' -NoProfile -File (Join-Path `$repoRoot '$hookRelative') @args
 exit `$LASTEXITCODE
 "@
     }

@@ -86,6 +86,42 @@ Describe 'run-markdownlint.ps1 execution' {
         }
     }
 
+    It 'passes the literal recursive glob so root and deeply nested violations fail' {
+        $modules = Join-Path $script:Fixture 'node_modules'
+        $bin = Join-Path $modules '.bin'
+        $installed = Join-Path $modules 'markdownlint-cli'
+        $docs = Join-Path $script:Fixture 'docs'
+        $deep = Join-Path $docs 'deep'
+        $null = New-Item -ItemType Directory -Path $bin, $installed, $deep -Force
+        try {
+            '{"version":"0.50.0"}' | Set-Content (Join-Path $installed 'package.json')
+            '# root violation' | Set-Content (Join-Path $script:Fixture 'ROOT.md')
+            '# deep violation' | Set-Content (Join-Path $deep 'BAD.md')
+            '# valid intermediate' | Set-Content (Join-Path $docs 'GOOD.md')
+            if ($IsWindows) {
+                @('@echo off', 'if not "%~1"=="**/*.md" exit /b 0',
+                    'if not exist ROOT.md exit /b 0', 'if not exist docs\deep\BAD.md exit /b 0',
+                    'echo ROOT.md: simulated violation', 'echo docs/deep/BAD.md: simulated violation',
+                    'exit /b 1') | Set-Content (Join-Path $bin 'markdownlint.cmd') -Encoding ascii
+            }
+            else {
+                $launcher = Join-Path $bin 'markdownlint'
+                @('#!/bin/sh', '[ "$1" = "**/*.md" ] || exit 0',
+                    '[ -f ROOT.md ] && [ -f docs/deep/BAD.md ] || exit 0',
+                    'echo "ROOT.md: simulated violation"', 'echo "docs/deep/BAD.md: simulated violation"',
+                    'exit 1') | Set-Content $launcher -Encoding utf8NoBOM
+                & chmod +x $launcher
+            }
+            $output = & $script:PowerShell -NoProfile -NonInteractive -File $script:Harness -Runner $script:Runner 2>&1 | Out-String
+            $LASTEXITCODE | Should -Be 1
+            $output | Should -Match 'ROOT\.md: simulated violation'
+            $output | Should -Match 'docs/deep/BAD\.md: simulated violation'
+        }
+        finally {
+            Remove-Item -LiteralPath $modules, $docs, (Join-Path $script:Fixture 'ROOT.md') -Recurse -Force
+        }
+    }
+
     It 'honors an explicit version without the repository manifest' {
         Remove-Item -LiteralPath $script:Manifest
         $output = & $script:PowerShell -NoProfile -NonInteractive -File $script:Harness -Runner $script:Runner -Version '0.47.0' 2>&1 | Out-String

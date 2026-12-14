@@ -40,6 +40,27 @@ A future change affects this baseline.
 - **FR-004**: Testing MUST use isolated fixtures and no-profile execution without installing modules or modifying the live profile.
 - **FR-005**: CI partitioning MUST retain complete result aggregation and the measured completion target of the existing feature spec.
 
+## Corrective requirements from the 2026-09-06 legacy audit
+
+These requirements follow inspection of `71fc9fcf9365077ce969abf2d18e848269191e10`;
+they do not claim the defects were already fixed in the original baseline.
+
+- **FR-006**: Environment-file debug tracing MUST identify loaded keys without printing their values.
+- **FR-007**: Variable expansion MUST substitute each original reference once, preserve the referenced value
+literally (including dollar signs), distinguish overlapping variable names, and retain unresolved references.
+- **FR-008**: A one-character quote value MUST NOT abort subsequent environment assignments. Matching quote pairs retain the existing unquoting behavior.
+- **FR-009**: Lazy functions and fragment proxies MUST report an unsuccessful initialization when their
+original stub remains installed, without recursively invoking the stub. Successful initialization MUST
+preserve argument forwarding and subsequent direct calls.
+- **FR-010**: The coverage analyzer MUST return failure for failed tests even when measured coverage meets its
+threshold. It MAY still save coverage diagnostics. Successful, fully covered fixture tests MUST return
+success.
+- **FR-011**: An external-tool wrapper MUST invoke the resolved command object rather than resolving its own
+wrapper name again. A tool becoming available after wrapper registration MUST execute once and preserve its
+output and native exit status.
+- **FR-012**: Lazy registration MUST preserve an already owned alias rather than overriding a rejected alias
+registration. An external application alone retains the shared helper’s existing alias-precedence behavior.
+
 ## Success criteria
 
 - **SC-001**: Every requirement has a named source owner and acceptance check in `coverage.md`.

@@ -2,7 +2,9 @@
 
 ## Overview
 
-The preference-aware install hint system provides intelligent, user-customizable installation recommendations for missing tools. It respects user preferences for package managers, runtimes, and system package managers across multiple languages and platforms.
+The preference-aware install hint system provides intelligent, user-customizable installation recommendations
+for missing tools. It respects user preferences for package managers, runtimes, and system package managers
+across multiple languages and platforms.
 
 ## Integration Points
 
@@ -149,7 +151,9 @@ When the preferred package manager is unavailable, the system automatically show
 
 ### Platform compatibility
 
-Platform detection drives system package manager suggestions (Windows/Linux/macOS). Some tools still need tool-specific install methods (curl scripts, direct downloads)—extend `Get-ToolSpecificInstallMethod` when adding those.
+Platform detection drives system package manager suggestions (Windows/Linux/macOS). Some tools still need
+tool-specific install methods (curl scripts, direct downloads)—extend `Get-ToolSpecificInstallMethod` when
+adding those.
 
 ### Performance
 
@@ -157,7 +161,9 @@ Uses `Test-CachedCommand` for command detection. Preference resolution runs per 
 
 ### Error handling and fallbacks
 
-Preference helpers use try/catch with graceful degradation: invalid values are treated as `auto`, missing helpers fall back to hardcoded install commands, and unavailable package managers trigger the next option in the fallback chain (up to three alternatives).
+Preference helpers use try/catch with graceful degradation: invalid values are treated as `auto`, missing
+helpers fall back to hardcoded install commands, and unavailable package managers trigger the next option in
+the fallback chain (up to three alternatives).
 
 ### Consistency
 
@@ -170,7 +176,9 @@ Language fragments share the same `Get-PreferenceAwareInstallHint` pattern. Some
 
 ### Cross-platform notes
 
-Platform detection drives system package manager suggestions. Runtime names may differ by platform (`python3` vs `python`). Tools with non-package-manager installs (curl scripts, direct downloads) can be added via `Get-ToolSpecificInstallMethod`.
+Platform detection drives system package manager suggestions. Runtime names may differ by platform (`python3`
+vs `python`). Tools with non-package-manager installs (curl scripts, direct downloads) can be added via
+`Get-ToolSpecificInstallMethod`.
 
 ## Available Functions
 

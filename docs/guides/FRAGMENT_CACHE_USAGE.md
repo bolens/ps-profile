@@ -157,6 +157,7 @@ Cache entries are automatically invalidated when:
    ```
 
 3. **Check cache statistics** (when cache modules are loaded in your session):
+
    ```powershell
    Get-FragmentCacheStats
    ```
@@ -182,7 +183,9 @@ Cache entries are automatically invalidated when:
 
 ### Build Cache
 
-The fragment cache can be built/warmed using the `build-fragment-cache.ps1` utility script. This script parses all fragment files to populate both in-memory caches and the SQLite database, ensuring faster subsequent profile loads.
+The fragment cache can be built/warmed using the `build-fragment-cache.ps1` utility script. This script parses
+all fragment files to populate both in-memory caches and the SQLite database, ensuring faster subsequent
+profile loads.
 
 #### Using Task Runners
 

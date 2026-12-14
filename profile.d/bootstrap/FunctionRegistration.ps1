@@ -236,21 +236,22 @@ function global:Register-LazyFunction {
 
     # Create stub function that runs initializer on first call, then delegates to the real function
     $stub = {
+        $originalScriptBlock = $MyInvocation.MyCommand.ScriptBlock
         $null = & $initBlock
         $targetName = $MyInvocation.MyCommand.Name
-        if (-not (Get-Command -Name $targetName -CommandType Function -ErrorAction SilentlyContinue)) {
+        $target = Get-Command -Name $targetName -CommandType Function -ErrorAction SilentlyContinue
+        if (-not $target -or [object]::ReferenceEquals($target.ScriptBlock, $originalScriptBlock)) {
             throw "Initializer failed to define function '$targetName'."
         }
-        & $targetName @args
+        & $target @args
     }.GetNewClosure()
 
     Set-Item -Path ("Function:\global:" + $Name) -Value $stub -Force | Out-Null
 
     if ($Alias) {
-        if (-not (Set-AgentModeAlias -Name $Alias -Target $Name)) {
-            # Override external commands (e.g. Ghostscript `gs`) that shadow profile shortcuts
-            Set-Alias -Name $Alias -Value $Name -Scope Global -Force -ErrorAction SilentlyContinue | Out-Null
-        }
+        # The shared helper already allows aliases over external applications,
+        # while preserving existing aliases, functions, filters and cmdlets.
+        $null = Set-AgentModeAlias -Name $Alias -Target $Name
     }
 
     return $true
@@ -318,11 +319,11 @@ function global:Register-ToolWrapper {
 
     # Capture variables in a hashtable for closure (more reliable than individual variables)
     $captured = @{
-        CommandName         = $CommandName
-        CommandType         = $CommandType
-        InstallHint         = $InstallHint
-        InstallPackageName  = $InstallPackageName
-        WarningMessage      = $WarningMessage
+        CommandName        = $CommandName
+        CommandType        = $CommandType
+        InstallHint        = $InstallHint
+        InstallPackageName = $InstallPackageName
+        WarningMessage     = $WarningMessage
     }
 
     # Create the wrapper function body with closure
@@ -339,15 +340,15 @@ function global:Register-ToolWrapper {
         if (Get-Command Test-CachedCommand -ErrorAction SilentlyContinue) {
             $commandAvailable = Test-CachedCommand -Name $captured.CommandName
             if ($commandAvailable) {
-                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue
+                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue | Select-Object -First 1
             }
             else {
                 # Test-CachedCommand returned false, but try Get-Command anyway as fallback
                 # (Test-CachedCommand might not find cmdlets/functions that Get-Command can find)
                 # Try with specified CommandType first, then without restriction if that fails
-                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue
+                $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue | Select-Object -First 1
                 if (-not $commandInfo) {
-                    $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue
+                    $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue | Select-Object -First 1
                 }
                 $commandAvailable = $null -ne $commandInfo
             }
@@ -355,16 +356,16 @@ function global:Register-ToolWrapper {
         else {
             # Fallback to Get-Command directly
             # Try with specified CommandType first, then without restriction if that fails
-            $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue
+            $commandInfo = Get-Command -Name $captured.CommandName -CommandType $captured.CommandType -ErrorAction SilentlyContinue | Select-Object -First 1
             if (-not $commandInfo) {
-                $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue
+                $commandInfo = Get-Command -Name $captured.CommandName -ErrorAction SilentlyContinue | Select-Object -First 1
             }
             $commandAvailable = $null -ne $commandInfo
         }
 
         if ($commandAvailable -and $commandInfo) {
-            # Invoke by command name; & $commandInfo duplicates the name for Application commands.
-            & $captured.CommandName @Arguments
+            # Invoke the resolved command so a same-named wrapper cannot recurse.
+            & $commandInfo @Arguments
         }
         else {
             # Command not found - use standard error handling
@@ -498,6 +499,8 @@ function global:New-FragmentCommandProxy {
             $Arguments
         )
 
+        # Capture before loading: FunctionInfo can be updated in place.
+        $originalScriptBlock = $MyInvocation.MyCommand.ScriptBlock
         # Load fragment if needed
         $fragmentName = $capturedFragmentName
         $commandName = $capturedCommandName
@@ -511,7 +514,9 @@ function global:New-FragmentCommandProxy {
 
         # Get the actual command and execute it
         $actualCommand = Get-Command -Name $commandName -ErrorAction SilentlyContinue
-        if ($actualCommand) {
+        $isCurrentProxy = $actualCommand -and $actualCommand.CommandType -eq 'Function' -and
+        [object]::ReferenceEquals($actualCommand.ScriptBlock, $originalScriptBlock)
+        if ($actualCommand -and -not $isCurrentProxy) {
             & $actualCommand @Arguments
         }
         else {
@@ -604,4 +609,3 @@ function global:Register-FragmentFunction {
 
     return $true
 }
-

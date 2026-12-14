@@ -22,7 +22,7 @@ param(
     [Parameter(Mandatory)][string]$ShardsJson,
     [string]$RepoRoot = (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))),
     [Parameter(Mandatory)][string]$OutputPath,
-    [ValidateRange(1, 2)][int]$MaxParallelShards = 2
+    [ValidateRange(1, 2)][int]$MaxParallelShards = 1
 )
 $moduleImportPath = Join-Path $PSScriptRoot '../../lib/ModuleImport.psm1'
 Import-Module $moduleImportPath -DisableNameChecking -ErrorAction Stop

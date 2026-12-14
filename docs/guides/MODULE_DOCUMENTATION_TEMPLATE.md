@@ -142,6 +142,7 @@ Invoke-ScriptAnalyzer -Path module.ps1 -Settings PSScriptAnalyzerSettings.psd1
 ```
 
 The settings file enforces:
+
 - All functions must have .SYNOPSIS
 - All parameters must have .PARAMETER documentation
 - Comment-based help is required

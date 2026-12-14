@@ -96,14 +96,39 @@ $markdownArgs = @(
     '--ignore', '**/docs/api/**'
 )
 try {
-    if ($markdownlint) {
-        & $markdownlint @markdownArgs
+    $command = if ($markdownlint) { $markdownlint } else { $npx }
+    $arguments = if ($markdownlint) { $markdownArgs } else { @('--yes', '--ignore-scripts', "markdownlint-cli@$version") + $markdownArgs }
+    if (-not $IsWindows -and ($markdownlint -or $npx.CommandType -eq 'Application')) {
+        # Unix PowerShell expands native wildcard arguments before invocation.
+        # ArgumentList preserves the CLI's recursive glob, including root files.
+        $start = [System.Diagnostics.ProcessStartInfo]::new()
+        $start.FileName = if ($markdownlint) { $markdownlint } else { $npx.Source }
+        $start.WorkingDirectory = if ($markdownlint) { $repoRoot } else { (Get-Location).Path }
+        $start.UseShellExecute = $false
+        foreach ($argument in $arguments) { $start.ArgumentList.Add($argument) }
+        $process = [System.Diagnostics.Process]::Start($start)
+        try {
+            $process.WaitForExit()
+            $lintExitCode = $process.ExitCode
+        }
+        finally {
+            if (-not $process.HasExited) { $process.Kill($true) }
+            $process.Dispose()
+        }
     }
     else {
-        & $npx --yes --ignore-scripts "markdownlint-cli@$version" @markdownArgs
+        # Windows preserves native globs; PowerShell function mocks also do so.
+        if ($markdownlint) { Push-Location -LiteralPath $repoRoot }
+        try {
+            & $command @arguments
+            $lintExitCode = $LASTEXITCODE
+        }
+        finally {
+            if ($markdownlint) { Pop-Location }
+        }
     }
 
-    if ($LASTEXITCODE -ne 0) {
+    if ($lintExitCode -ne 0) {
         Exit-WithCode -ExitCode $EXIT_VALIDATION_FAILURE -Message "markdownlint found errors"
     }
 }

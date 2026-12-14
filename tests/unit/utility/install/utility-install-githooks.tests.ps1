@@ -60,6 +60,30 @@ Describe 'install-githooks.ps1 execution' {
         $installedHooks.Count | Should -Be 2
     }
 
+    It 'runs a shared hook from the active linked checkout after the installing path moves' {
+        $hookSource = Join-Path $script:SourceHooks 'pre-push.ps1'
+        Set-Content -LiteralPath $hookSource -Value 'Write-Output (Get-Location).Path' -Encoding UTF8
+        & git -C $script:RepositoryRoot add scripts
+        & git -C $script:RepositoryRoot -c user.name=Test -c user.email=test@example.invalid commit --quiet -m 'test: fixture'
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to commit fixture' }
+        & $script:InstallHooksScript -RepositoryRoot $script:RepositoryRoot
+        $linked = Join-Path $TestDrive 'linked checkout'
+        & git -C $script:RepositoryRoot worktree add --quiet --detach $linked HEAD
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to create linked fixture' }
+        # Removing the original script proves the wrapper resolves the caller.
+        Remove-Item -LiteralPath $hookSource
+        Push-Location $linked
+        try {
+            $output = & (Join-Path $script:TargetHooks 'pre-push')
+            $LASTEXITCODE | Should -Be 0
+            $output | Should -Be $linked
+        }
+        finally {
+            Pop-Location
+            & git -C $script:RepositoryRoot worktree remove --force $linked
+        }
+    }
+
     It 'fails when the requested hook directory does not exist' {
         {
             & $script:InstallHooksScript -RepositoryRoot $script:RepositoryRoot -GitDir '.git-missing'

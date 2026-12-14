@@ -1,21 +1,17 @@
-profile.d/azure.ps1
+# profile.d/azure.ps1
 
-Purpose
--------
-See the fragment source file for details.
+## Purpose
 
-Usage
------
+Azure CLI helpers
+
+## Usage
+
 See the fragment source: `azure.ps1` for examples and usage notes.
 
-Functions
----------
-(Unable to parse functions - see source file)
+## Dependencies
 
-Dependencies
-------------
 None explicit; see the fragment for runtime checks and optional tooling dependencies.
 
-Notes
------
+## Notes
+
 Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.

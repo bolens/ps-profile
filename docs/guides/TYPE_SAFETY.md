@@ -6,8 +6,13 @@ This guide outlines strategies for improving type safety in PowerShell codebases
 
 Type safety improvements are already in use across `scripts/lib/` and profile fragments:
 
-- **Enums** — Defined in `scripts/lib/core/CommonEnums.psm1` (for example `ExitCode`, `LogLevel`, `TestSuite`, `SeverityLevel`, `FileSystemPathType`, `DatabaseStatus`) and `FragmentCommandType` in `scripts/lib/fragment/FragmentCommandRegistry.psm1`. Import `CommonEnums.psm1` before modules that reference these types.
-- **Exit codes** — `scripts/lib/core/ExitCodes.psm1` exports `$EXIT_*` constants and `Exit-WithCode`. Prefer `[ExitCode]::Value` in modules; use `$EXIT_*` in `-File` scripts to avoid PowerShell argument-parsing quirks with enum syntax.
+- **Enums** — Defined in `scripts/lib/core/CommonEnums.psm1` (for example `ExitCode`, `LogLevel`, `TestSuite`,
+`SeverityLevel`, `FileSystemPathType`, `DatabaseStatus`) and `FragmentCommandType` in
+`scripts/lib/fragment/FragmentCommandRegistry.psm1`. Import `CommonEnums.psm1` before modules that reference
+these types.
+- **Exit codes** — `scripts/lib/core/ExitCodes.psm1` exports `$EXIT_*` constants and `Exit-WithCode`. Prefer
+`[ExitCode]::Value` in modules; use `$EXIT_*` in `-File` scripts to avoid PowerShell argument-parsing quirks
+with enum syntax.
 - **Classes** — `EventSamplingStats` (`profile.d/bootstrap/ErrorHandlingStandard.ps1`), `ModuleImportResult` (`profile.d/bootstrap/ModuleLoading.ps1`), `FragmentDependencyTestResult` (`scripts/lib/fragment/FragmentLoading.psm1`).
 - **Validation** — `[ValidateNotNullOrEmpty()]` and enum-typed parameters on many lib functions; major `[ValidateSet()]` usages were converted to enums.
 - **Strict mode** — Enabled in `tests/TestSupport.ps1` for all Pester tests. Lib modules adopt `Set-StrictMode -Version Latest` incrementally; global bootstrap strict mode is not enabled yet.

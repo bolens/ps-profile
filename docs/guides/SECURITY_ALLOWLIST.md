@@ -4,7 +4,8 @@ This document explains how to configure the security scan allowlist to reduce fa
 
 ## Overview
 
-The security scanning script (`scripts/utils/security/run-security-scan.ps1`) includes built-in false positive filtering, but you can customize it by providing a custom allowlist file. This is useful when you have:
+The security scanning script (`scripts/utils/security/run-security-scan.ps1`) includes built-in false positive
+filtering, but you can customize it by providing a custom allowlist file. This is useful when you have:
 
 - Known-safe external commands that are intentionally executed
 - Example code or placeholders that match secret patterns

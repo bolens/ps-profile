@@ -6,7 +6,6 @@
   "license": "MIT",
   "packageManager": "pnpm@11.5.3",
   "scripts": {
-    "prepare": "corepack enable",
     "default": "task --list-all",
     "install-all": "pnpm run install-all-global || pnpm run install-all-local",
     "install-all-global": "pnpm run install-js-global && pnpm run install-python-global",
@@ -118,7 +117,7 @@
     "@cspell/dict-companies": "^3.2.13",
     "@cspell/dict-docker": "^1.1.17",
     "@cspell/dict-dotnet": "^5.0.13",
-    "@cspell/dict-en-au": "^1.1.24",
+    "@cspell/dict-en-au": "^1.1.31",
     "@cspell/dict-en-ca": "^1.0.62",
     "@cspell/dict-en-gb-ise": "^1.0.31",
     "@cspell/dict-filetypes": "^3.0.18",
@@ -127,7 +126,7 @@
     "@cspell/dict-npm": "^5.2.48",
     "@cspell/dict-powershell": "^5.0.15",
     "@cspell/dict-python": "^4.5.0",
-    "@cspell/dict-software-terms": "^5.4.2",
+    "@cspell/dict-software-terms": "^5.4.9",
     "cspell": "^10.2.2",
     "markdownlint-cli": "0.50.0"
   }

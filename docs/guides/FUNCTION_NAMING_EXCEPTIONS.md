@@ -98,7 +98,9 @@ Many functions in `profile.d` files use direct `function` definitions instead of
 3. **Performance-critical functions** - Direct definition avoids overhead
 4. **Legacy functions** - Older functions that predate the collision-safe pattern
 
-**Note**: While new functions should use `Set-AgentModeFunction` for collision-safe registration, existing legacy functions are acceptable as-is. The validation script will flag these for awareness, but they don't need to be changed unless being actively refactored.
+**Note**: While new functions should use `Set-AgentModeFunction` for collision-safe registration, existing
+legacy functions are acceptable as-is. The validation script will flag these for awareness, but they don't
+need to be changed unless being actively refactored.
 
 ### Lazy-Loading Pattern
 
@@ -126,7 +128,10 @@ This pattern allows expensive initialization to be deferred until the function i
 
 ## API documentation for dynamic registrations
 
-`task generate-docs` discovers `Set-AgentModeFunction`, `Register-LazyFunction`, and `Set-Item` / `New-Item` on `Function:` paths. Pair registrations with comment-based help (block, single-line caption, inline trailing `#`, or file-level bullets). See [CONTRIBUTING.md](../../CONTRIBUTING.md#documentation) for the supported patterns.
+`task generate-docs` discovers `Set-AgentModeFunction`, `Register-LazyFunction`, and `Set-Item` / `New-Item`
+on `Function:` paths. Pair registrations with comment-based help (block, single-line caption, inline trailing
+`#`, or file-level bullets). See [CONTRIBUTING.md](../../CONTRIBUTING.md#documentation) for the supported
+patterns.
 
 ## Validation
 

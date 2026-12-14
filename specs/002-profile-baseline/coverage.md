@@ -19,3 +19,16 @@ specs/003-cleanup-config-preservation passed all 55 focused tests with no skips,
 native formatting and validation pre-commit gate passed on the corrected candidate. Separate self-review
 confirmed the one-entry cleanup correction, fixture-owned writes, restored environment overrides, and
 unchanged repository-discovery behavior.
+
+## Detailed legacy audit in progress
+
+[Runtime contracts](legacy-runtime.md) extend this historical receipt. FR-006–008
+were reproduced by five failing isolated cases and corrected; the native coverage
+analyzer now passes all 58 EnvFile tests at 86.93% command coverage. Remaining
+command families, whole-profile checks, separate review and delivery are pending.
+
+FR-009, FR-011 and FR-012 map to FunctionRegistration and the deferred-failure
+fixture: nine focused cases pass. The native 12-file registration gate passes
+69 tests with one existing cache-state protection skip, at 81.38% command coverage.
+FR-010 maps to analyze-coverage and its five real CLI fixtures; all pass, including
+100%-covered passing and failing test cases with distinct exit codes.

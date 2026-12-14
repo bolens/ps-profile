@@ -28,6 +28,10 @@ Describe 'Pester CI job packing' {
                 $performance.Count | Should -Be $job.shards.Count
                 $job.maxParallelShards | Should -Be 1
             }
+            elseif ($job.label -eq 'windows-latest') {
+                $job.maxParallelShards | Should -Be 1
+                $job.job | Should -Match '^bundle-'
+            }
             else { $job.maxParallelShards | Should -Be 2 }
         }
     }

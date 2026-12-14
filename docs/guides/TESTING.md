@@ -26,7 +26,11 @@ The project uses **Pester 5+** for testing with a comprehensive test runner that
 
 The test runner (`scripts/utils/code-quality/run-pester.ps1`) provides advanced features including retry logic, performance monitoring, baselining, and detailed reporting.
 
-> **Start here.** This is the canonical testing guide. For code examples see [Testing Patterns](../examples/TESTING_PATTERNS.md); for stubs see [Test Stub Guide](TEST_VERIFICATION_MOCKING_GUIDE.md); for coverage workflows see [Coverage Verification](VERIFY_COVERAGE.md). Full index: [Related Testing Documentation](#related-testing-documentation).
+> **Start here.** This is the canonical testing guide. For code examples see [Testing
+> Patterns](../examples/TESTING_PATTERNS.md); for stubs see [Test Stub
+> Guide](TEST_VERIFICATION_MOCKING_GUIDE.md); for coverage workflows see [Coverage
+> Verification](VERIFY_COVERAGE.md). Full index: [Related Testing
+> Documentation](#related-testing-documentation).
 
 ## Test Structure
 
@@ -34,7 +38,7 @@ The test runner (`scripts/utils/code-quality/run-pester.ps1`) provides advanced 
 
 Tests are organized into three suites with **domain-driven organization** for better maintainability:
 
-```
+```text
 tests/
 ├── unit/                                    # Unit tests (category subdirectories; prefix-based names)
 │   ├── library/                             # scripts/lib/ modules (library-<module>-*.tests.ps1)
@@ -105,9 +109,13 @@ tests/
     └── TestNpmHelpers.ps1                   # NPM package testing
 ```
 
-> **Unit layout:** Unit tests live under **category subdirectories** in `tests/unit/` (`library/`, `profile/`, `utility/`, etc.). Filenames keep their prefixes (`library-`, `profile-`, …) for filtering and drift linking. Use `run-unit-batch.ps1 -Filter profile-` to run subsets; discovery is recursive.
-
-> **Integration layout:** Prefer **short file names** inside domain folders. The folder provides context, so drop redundant domain prefixes (e.g. `integration/bootstrap/helper-functions.tests.ps1`, not `bootstrap-helper-functions.tests.ps1`).
+> **Unit layout:** Unit tests live under **category subdirectories** in `tests/unit/` (`library/`, `profile/`,
+> `utility/`, etc.). Filenames keep their prefixes (`library-`, `profile-`, …) for filtering and drift
+> linking. Use `run-unit-batch.ps1 -Filter profile-` to run subsets; discovery is recursive.
+>
+> **Integration layout:** Prefer **short file names** inside domain folders. The folder provides context, so
+> drop redundant domain prefixes (e.g. `integration/bootstrap/helper-functions.tests.ps1`, not
+> `bootstrap-helper-functions.tests.ps1`).
 
 ### Test File Naming
 
@@ -115,7 +123,9 @@ tests/
 - **Integration tests**: `tests/integration/**/*.tests.ps1` (recursive discovery)
 - **Performance tests**: `tests/performance/**/*.tests.ps1` (recursive discovery)
 
-All test files must end with `.tests.ps1` to be discovered by the test runner. Integration and performance suites support path-based filtering; unit tests are filtered by filename prefix (e.g. `-Filter profile-` in `run-unit-batch.ps1`).
+All test files must end with `.tests.ps1` to be discovered by the test runner. Integration and performance
+suites support path-based filtering; unit tests are filtered by filename prefix (e.g. `-Filter profile-` in
+`run-unit-batch.ps1`).
 
 ### TestSupport Path Resolution
 
@@ -195,7 +205,9 @@ The TestModuleLoading module provides utilities for loading profile modules in t
 - `Get-DevToolsQrCodeModulesConfig` - Returns dev-tools QR code modules configuration
 - `Get-DevToolsDataModulesConfig` - Returns dev-tools data modules configuration
 
-The module uses a structured approach where module configurations are separated from loading logic, making it easier to maintain and extend. Configuration functions return hashtables (for modules with init functions) or arrays (for modules without init functions).
+The module uses a structured approach where module configurations are separated from loading logic, making it
+easier to maintain and extend. Configuration functions return hashtables (for modules with init functions) or
+arrays (for modules without init functions).
 
 **TestMocks Module** (`TestSupport/TestMocks.ps1`):
 
@@ -592,7 +604,7 @@ per-file batch wrappers. Each spawns a separate `run-pester.ps1` process per
 `*.tests.ps1` file and prints a summary table.
 
 | Script | Task shortcut | Purpose |
-|--------|---------------|---------|
+| -------- | --------------- | --------- |
 | `run-unit-batch.ps1` | `task test-unit-batch` | Unit tests, one file per process |
 | `run-performance-batch.ps1` | `task test-performance-batch` | Performance tests, one file per process |
 | `run-tools-integration-batch.ps1` | `task test-tools` | Tools integration tests (per-file default) |
@@ -661,7 +673,7 @@ pwsh -NoProfile -File scripts/utils/code-quality/run-pester-ci-shard.ps1 -Shard 
 ```
 
 | Shard kind | Examples | Runner |
-|------------|----------|--------|
+| ------------ | ---------- | -------- |
 | Unit | `unit-library`, `unit-profile-core`, `unit-profile-misc-a` | `run-pester.ps1 -Parallel` |
 | Integration (non-conversion) | `integration-core`, `integration-core-loading` | Serial `run-pester.ps1` within each job |
 | Tools integration | `integration-tools` | `run-tools-integration-batch.ps1` |
@@ -1452,7 +1464,7 @@ function Test-MyHelper {
 Use category prefixes so the target is obvious from the filename:
 
 | Prefix | Target | Example |
-|--------|--------|---------|
+| -------- | -------- | --------- |
 | `library-*` | `scripts/lib/` modules | `library-cache.tests.ps1` |
 | `profile-*` | `profile.d/` fragments and bootstrap helpers | `profile-module-loading.tests.ps1` |
 | `utility-*` | `scripts/utils/` scripts (non-lib) | `utility-docs-generation.tests.ps1` |
@@ -1464,7 +1476,10 @@ Rules:
 
 - Use **kebab-case**: `profile-command-cache-mgmt-extended.tests.ps1`
 - Match the feature or module under test
-- **`library-*` vs `profile-*`:** If the primary subject is a `profile.d` bootstrap/fragment file, use `profile-*` even when the test loads bootstrap helpers. Reserve `library-*` for `scripts/lib/` (or tests that primarily exercise lib modules). Hybrid tests that import both may stay `library-*` (e.g. `library-write-missing-tool-warning-message-extended.tests.ps1`).
+- **`library-*` vs `profile-*`:** If the primary subject is a `profile.d` bootstrap/fragment file, use
+`profile-*` even when the test loads bootstrap helpers. Reserve `library-*` for `scripts/lib/` (or tests that
+primarily exercise lib modules). Hybrid tests that import both may stay `library-*` (e.g.
+`library-write-missing-tool-warning-message-extended.tests.ps1`).
 - **`library-profile-*`:** Unit tests for `scripts/lib/profile/` modules (distinct from `profile-*` fragment tests).
 
 **Integration Tests (`tests/integration/`):**

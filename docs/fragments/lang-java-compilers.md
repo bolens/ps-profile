@@ -1,21 +1,17 @@
-profile.d/lang-java-compilers.ps1
+# profile.d/lang-java-compilers.ps1
 
-Purpose
--------
-See the fragment source file for details.
+## Purpose
 
-Usage
------
+JVM language compilers (Kotlin, Scala)
+
+## Usage
+
 See the fragment source: `lang-java-compilers.ps1` for examples and usage notes.
 
-Functions
----------
-(Unable to parse functions - see source file)
+## Dependencies
 
-Dependencies
-------------
 None explicit; see the fragment for runtime checks and optional tooling dependencies.
 
-Notes
------
+## Notes
+
 Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.

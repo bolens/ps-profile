@@ -23,7 +23,8 @@ For each path:
 2. **Tests passed** — zero failures before committing
 3. **Commands executed** — should be a high percentage of commands analyzed (gaps indicate untested branches)
 
-The script matches source files to test files by naming convention, runs Pester with coverage, and writes JSON reports. See [Testing Guide — Coverage Analysis](TESTING.md#coverage-analysis) for flags and report locations.
+The script matches source files to test files by naming convention, runs Pester with coverage, and writes JSON
+reports. See [Testing Guide — Coverage Analysis](TESTING.md#coverage-analysis) for flags and report locations.
 
 Check the reported test counts and coverage data even when the helper exits
 successfully. Missing coverage data and a percentage below the target produce

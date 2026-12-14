@@ -335,6 +335,7 @@ With development mode enabled:
    ```
 
 4. **Check for expensive fragments:**
+
    ```powershell
    # Look for fragments that load many modules
    Select-String -Path profile.d/*.ps1 -Pattern 'Import-FragmentModule' |

@@ -672,3 +672,7 @@ Open an issue or draft PR if you need guidance. Tag maintainers for review.
 
 See [the devcontainer guide](.devcontainer/README.md) for the repository toolchain,
 setup, checks and platform limits.
+
+## Pinned development environment
+
+See [development environments](docs/guides/DEVELOPMENT_ENVIRONMENTS.md) for isolated tools, container adapters and their validation scope.

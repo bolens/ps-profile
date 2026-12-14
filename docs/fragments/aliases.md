@@ -1,21 +1,21 @@
-profile.d/aliases.ps1
+# profile.d/aliases.ps1
 
-Purpose
--------
-See the fragment source file for details.
+## Purpose
 
-Usage
------
+Tier: standard
+
+## Usage
+
 See the fragment source: `aliases.ps1` for examples and usage notes.
 
-Functions
----------
-(Unable to parse functions - see source file)
+## Enable helpers
 
-Dependencies
-------------
+- function Enable-Aliases (lazy enabler; imports or config when called)
+
+## Dependencies
+
 None explicit; see the fragment for runtime checks and optional tooling dependencies.
 
-Notes
------
+## Notes
+
 Keep this fragment idempotent and avoid heavy probes at dot-source. Prefer provider-first checks and lazy enablers like Enable-* helpers.

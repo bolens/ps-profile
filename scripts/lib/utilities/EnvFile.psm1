@@ -115,31 +115,27 @@ function Load-EnvFile {
             }
             
             # Handle quoted values
-            if ($value.StartsWith('"') -and $value.EndsWith('"')) {
+            if ($value.Length -ge 2 -and $value.StartsWith('"') -and $value.EndsWith('"')) {
                 $value = $value.Substring(1, $value.Length - 2)
                 # Unescape quotes
                 $value = $value -replace '\\"', '"'
             }
-            elseif ($value.StartsWith("'") -and $value.EndsWith("'")) {
+            elseif ($value.Length -ge 2 -and $value.StartsWith("'") -and $value.EndsWith("'")) {
                 $value = $value.Substring(1, $value.Length - 2)
                 # Unescape single quotes
                 $value = $value -replace "\\'", "'"
             }
             
-            # Handle variable expansion: $VAR or ${VAR}
-            if ($value -match '\$\{?(\w+)\}?') {
-                $expandedValue = $value
-                $matches = [regex]::Matches($value, '\$\{?(\w+)\}?')
-                foreach ($match in $matches) {
-                    $varName = $match.Groups[1].Value
-                    $envItem = Get-Item -Path "env:$varName" -ErrorAction SilentlyContinue
-                    $varValue = if ($null -ne $envItem) { $envItem.Value } else { $null }
-                    if ($null -ne $varValue) {
-                        $expandedValue = $expandedValue -replace [regex]::Escape($match.Value), $varValue
+            # Expand original references once; replacement values are literal data.
+            $value = [regex]::Replace($value, '\$\{?(\w+)\}?', [System.Text.RegularExpressions.MatchEvaluator] {
+                    param($reference)
+                    $varName = $reference.Groups[1].Value
+                    $envItem = Get-Item -LiteralPath "env:$varName" -ErrorAction SilentlyContinue
+                    if ($null -ne $envItem) {
+                        return $envItem.Value
                     }
-                }
-                $value = $expandedValue
-            }
+                    return $reference.Value
+                })
             
             # Set environment variable (only if not exists or Overwrite is specified)
             $existingEnvItem = Get-Item -Path "env:$key" -ErrorAction SilentlyContinue
@@ -147,7 +143,7 @@ function Load-EnvFile {
                 Set-Item -Path "env:$key" -Value $value
                 $debugLevel = 0
                 if ($env:PS_PROFILE_DEBUG -and [int]::TryParse($env:PS_PROFILE_DEBUG, [ref]$debugLevel) -and $debugLevel -ge 3) {
-                    Write-Host "  [env-file.load] Loaded env var: $key = $value" -ForegroundColor DarkGray
+                    Write-Host "  [env-file.load] Loaded env var: $key" -ForegroundColor DarkGray
                 }
             }
             else {
@@ -379,4 +375,3 @@ function Initialize-EnvFiles {
 }
 
 Export-ModuleMember -Function 'Load-EnvFile', 'Initialize-EnvFiles'
-

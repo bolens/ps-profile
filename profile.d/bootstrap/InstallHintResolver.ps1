@@ -337,8 +337,8 @@ function global:Get-PreferenceAwareInstallHint {
             else { 'Windows' }
         }
         
-        $hasScoop = Test-CachedCommand 'scoop'
-        $hasBrew = Test-CachedCommand 'brew'
+        $hasScoop = Test-CommandAvailable -CommandName 'scoop'
+        $hasBrew = Test-CommandAvailable -CommandName 'brew'
         
         if ($ToolName -eq 'uv') {
             $runtimeInstall = switch ($platform) {
@@ -466,9 +466,9 @@ function global:Get-PreferenceAwareInstallHint {
             else { 'Windows' }
         }
         
-        $hasScoop = Test-CachedCommand 'scoop'
-        $hasWinget = Test-CachedCommand 'winget'
-        $hasBrew = Test-CachedCommand 'brew'
+        $hasScoop = Test-CommandAvailable -CommandName 'scoop'
+        $hasWinget = Test-CommandAvailable -CommandName 'winget'
+        $hasBrew = Test-CommandAvailable -CommandName 'brew'
         
         if ($ToolName -eq 'npm') {
             $runtimeInstall = switch ($platform) {
@@ -617,8 +617,8 @@ function global:Get-PreferenceAwareInstallHint {
             else { 'Windows' }
         }
         
-        $hasScoop = Test-CachedCommand 'scoop'
-        $hasBrew = Test-CachedCommand 'brew'
+        $hasScoop = Test-CommandAvailable -CommandName 'scoop'
+        $hasBrew = Test-CommandAvailable -CommandName 'brew'
         
         if ($pythonRuntime -ne 'auto' -and $pythonRuntime -in @('python', 'python3', 'py')) {
             $runtimeInstall = switch ($platform) {
@@ -677,8 +677,8 @@ function global:Get-PreferenceAwareInstallHint {
         }
         
         # Check for cargo-binstall (faster binary installer)
-        $hasBinstall = Test-CachedCommand 'cargo-binstall'
-        $hasCargo = Test-CachedCommand 'cargo'
+        $hasBinstall = Test-CommandAvailable -CommandName 'cargo-binstall'
+        $hasCargo = Test-CommandAvailable -CommandName 'cargo'
         
         if ($preference -eq 'cargo-binstall' -and $hasBinstall) {
             return "Install with: cargo-binstall $ToolName"
@@ -706,12 +706,12 @@ function global:Get-PreferenceAwareInstallHint {
         elseif ($ToolName -eq 'cargo' -or $ToolName -eq 'rustup') {
             $runtimeInstall = switch (Get-InstallHintPlatform) {
                 'Windows' {
-                    if (Test-CachedCommand 'scoop') { "scoop install rustup" }
+                    if (Test-CommandAvailable -CommandName 'scoop') { "scoop install rustup" }
                     else { Get-SystemInstallCommand -ToolName 'rustup' }
                 }
                 'Linux' { "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh" }
                 'macOS' {
-                    if (Test-CachedCommand 'brew') { "brew install rustup" }
+                    if (Test-CommandAvailable -CommandName 'brew') { "brew install rustup" }
                     else { "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh" }
                 }
                 default { Get-SystemInstallCommand -ToolName 'rustup' }
@@ -733,7 +733,7 @@ function global:Get-PreferenceAwareInstallHint {
             'auto'
         }
         
-        $hasGo = Test-CachedCommand 'go'
+        $hasGo = Test-CommandAvailable -CommandName 'go'
         
         if ($hasGo) {
             if ($preference -eq 'go-install') {
@@ -772,9 +772,9 @@ function global:Get-PreferenceAwareInstallHint {
         }
         
         # Check availability
-        $hasMaven = Test-CachedCommand 'mvn'
-        $hasGradle = Test-CachedCommand 'gradle'
-        $hasSbt = Test-CachedCommand 'sbt'
+        $hasMaven = Test-CommandAvailable -CommandName 'mvn'
+        $hasGradle = Test-CommandAvailable -CommandName 'gradle'
+        $hasSbt = Test-CommandAvailable -CommandName 'sbt'
         
         if ($preference -eq 'maven' -and $hasMaven) {
             return "Install with: mvn install (or: $(Get-SystemInstallCommand -ToolName 'maven'))"
@@ -891,9 +891,9 @@ function global:Get-PreferenceAwareInstallHint {
             'auto'
         }
         
-        $hasComposer = Test-CachedCommand 'composer'
-        $hasPecl = Test-CachedCommand 'pecl'
-        $hasPear = Test-CachedCommand 'pear'
+        $hasComposer = Test-CommandAvailable -CommandName 'composer'
+        $hasPecl = Test-CommandAvailable -CommandName 'pecl'
+        $hasPear = Test-CommandAvailable -CommandName 'pear'
         
         if ($preference -eq 'composer' -and $hasComposer) {
             return "Install with: composer require $ToolName"
@@ -942,8 +942,8 @@ function global:Get-PreferenceAwareInstallHint {
             'auto'
         }
         
-        $hasDotnet = Test-CachedCommand 'dotnet'
-        $hasNuget = Test-CachedCommand 'nuget'
+        $hasDotnet = Test-CommandAvailable -CommandName 'dotnet'
+        $hasNuget = Test-CommandAvailable -CommandName 'nuget'
         
         if ($preference -eq 'dotnet' -and $hasDotnet) {
             return "Install with: dotnet add package $ToolName"
@@ -987,8 +987,8 @@ function global:Get-PreferenceAwareInstallHint {
             'auto'
         }
         
-        $hasFlutter = Test-CachedCommand 'flutter'
-        $hasDart = Test-CachedCommand 'dart'
+        $hasFlutter = Test-CommandAvailable -CommandName 'flutter'
+        $hasDart = Test-CommandAvailable -CommandName 'dart'
         
         if ($preference -eq 'flutter' -and $hasFlutter) {
             return "Install with: flutter pub add $ToolName"
@@ -1031,8 +1031,8 @@ function global:Get-PreferenceAwareInstallHint {
             'auto'
         }
         
-        $hasMix = Test-CachedCommand 'mix'
-        $hasHex = Test-CachedCommand 'hex'
+        $hasMix = Test-CommandAvailable -CommandName 'mix'
+        $hasHex = Test-CommandAvailable -CommandName 'hex'
         
         if ($preference -eq 'mix' -and $hasMix) {
             return "Install with: mix deps.get (or: mix archive.install hex $ToolName)"
@@ -1082,9 +1082,9 @@ function global:Get-PreferenceAwareInstallHint {
     
     # Fallback if function fails - use simple detection
     $platform = $fallbackInfo.Platform
-    $hasScoop = Test-CachedCommand 'scoop'
-    $hasWinget = Test-CachedCommand 'winget'
-    $hasChoco = Test-CachedCommand 'choco'
+    $hasScoop = Test-CommandAvailable -CommandName 'scoop'
+    $hasWinget = Test-CommandAvailable -CommandName 'winget'
+    $hasChoco = Test-CommandAvailable -CommandName 'choco'
     
     $installCmd = switch ($platform) {
         'Windows' {
@@ -1102,10 +1102,10 @@ function global:Get-PreferenceAwareInstallHint {
             }
         }
         'Linux' {
-            $hasApt = Test-CachedCommand 'apt'
-            $hasDnf = Test-CachedCommand 'dnf'
-            $hasYum = Test-CachedCommand 'yum'
-            $hasPacman = Test-CachedCommand 'pacman'
+            $hasApt = Test-CommandAvailable -CommandName 'apt'
+            $hasDnf = Test-CommandAvailable -CommandName 'dnf'
+            $hasYum = Test-CommandAvailable -CommandName 'yum'
+            $hasPacman = Test-CommandAvailable -CommandName 'pacman'
             
             if ($hasApt) {
                 "sudo apt install $ToolName"
@@ -1124,7 +1124,7 @@ function global:Get-PreferenceAwareInstallHint {
             }
         }
         'macOS' {
-            $hasBrew = Test-CachedCommand 'brew'
+            $hasBrew = Test-CommandAvailable -CommandName 'brew'
             if ($hasBrew) {
                 "brew install $ToolName"
             }

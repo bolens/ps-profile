@@ -55,7 +55,10 @@ pwsh -NoProfile -File scripts\utils\validate-dependencies.ps1 -InstallMissing
 
 ## Development Workflow
 
-> **Testing docs:** [Testing Guide](TESTING.md) is the canonical reference for structure, runner flags, batch scripts, and coverage. This guide covers setup, workflow, and advanced runner features. See also [Testing Patterns](../examples/TESTING_PATTERNS.md), [Test Stub Guide](TEST_VERIFICATION_MOCKING_GUIDE.md), and [Coverage Verification](VERIFY_COVERAGE.md).
+> **Testing docs:** [Testing Guide](TESTING.md) is the canonical reference for structure, runner flags, batch
+> scripts, and coverage. This guide covers setup, workflow, and advanced runner features. See also [Testing
+> Patterns](../examples/TESTING_PATTERNS.md), [Test Stub Guide](TEST_VERIFICATION_MOCKING_GUIDE.md), and
+> [Coverage Verification](VERIFY_COVERAGE.md).
 
 ### Running Tests
 
@@ -398,7 +401,9 @@ task check-doc-freshness         # clean temp regeneration; fail when output dif
 
 The API generator returns a validation failure when any generation or cleanup step fails, even if other documentation files were produced successfully.
 
-CI runs `check-doc-freshness` in the `api-docs` job (`.github/workflows/validate-profile.yml`). It regenerates API documentation from scratch in a temporary directory, excluding incremental cache state, and compares that snapshot with the committed `docs/api` tree.
+CI runs `check-doc-freshness` in the `api-docs` job (`.github/workflows/validate-profile.yml`). It regenerates
+API documentation from scratch in a temporary directory, excluding incremental cache state, and compares that
+snapshot with the committed `docs/api` tree.
 
 Generate fragment READMEs:
 
@@ -458,6 +463,7 @@ If modules fail to install:
    ```
 
 2. Register PSGallery if needed:
+
    ```powershell
    Register-PSRepository -Default
    Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
@@ -474,6 +480,7 @@ If tests fail:
    ```
 
 2. Update Pester if needed:
+
    ```powershell
    Update-Module -Name Pester -Force
    ```

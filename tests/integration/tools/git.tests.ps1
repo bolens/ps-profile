@@ -45,7 +45,18 @@ Describe 'Git Integration Tests' {
     }
 
     Context 'Git helpers' {
+        BeforeEach {
+            $existingGit = Get-Item Function:\git -ErrorAction SilentlyContinue
+            $script:OriginalGitFunction = if ($existingGit) { $existingGit.ScriptBlock } else { $null }
+        }
         AfterEach {
+            # Capturing mocks replace a global function; clear the executable
+            # mock as well as its call log before subsequent context checks.
+            Remove-Item Function:\git -Force -ErrorAction SilentlyContinue
+            Remove-Item Function:\global:git -Force -ErrorAction SilentlyContinue
+            if ($script:OriginalGitFunction) {
+                Set-Item Function:\global:git -Value $script:OriginalGitFunction
+            }
             if (Get-Command Set-TestCommandAvailabilityState -ErrorAction SilentlyContinue) {
                 Set-TestCommandAvailabilityState -CommandName 'git' -Available $false
             }
@@ -103,7 +114,8 @@ Describe 'Git Integration Tests' {
                 $statusCalls.Count | Should -Be 1
                 $statusCalls[0] | Should -Contain '--short'
 
-                gl --oneline -5
+                # Preserve pre-existing aliases, including the built-in gl alias.
+                Get-GitLog --oneline -5
 
                 $logCalls = @($global:TestCommandInvocationCaptures | Where-Object { $_ -contains 'log' })
                 $logCalls.Count | Should -Be 1

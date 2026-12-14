@@ -22,4 +22,8 @@ steps:
     commands:
       - bash scripts/ci/setup-native-pester.sh
       - export HOME=/tmp/native-pester-home PATH=/tmp/native-pester-tools/pwsh:/tmp/native-pester-tools/node/bin:$PATH PSModulePath=/tmp/native-pester-tools/modules:/tmp/native-pester-tools/pwsh/Modules
-      - pwsh -NoLogo -NoProfile -NonInteractive -File scripts/ci/run-native-pester.ps1 -Bundle 7 -OutputPath "$CI_WORKSPACE/tests/test-artifacts/native-pester-07"
+      - |
+        status=0
+        pwsh -NoLogo -NoProfile -NonInteractive -File scripts/ci/run-native-pester.ps1 -Bundle 7 -OutputPath "$CI_WORKSPACE/tests/test-artifacts/native-pester-07" || status=$?
+        python3 scripts/ci/publish-native-reports.py "$CI_WORKSPACE/tests/test-artifacts/native-pester-07" --repo 39 --label pester-linux-07
+        exit "$status"
