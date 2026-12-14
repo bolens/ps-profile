@@ -73,7 +73,8 @@ if (-not $commits) {
 
 # Use List for better performance than array concatenation
 $errors = [System.Collections.Generic.List[PSCustomObject]]::new()
-$typeRegex = 'feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert|wip'
+# Include the dependency prefix configured in .github/dependabot.yml.
+$typeRegex = 'feat|fix|chore|docs|style|refactor|perf|test|build|ci|deps|revert|wip'
 $convRegex = "^(?:($typeRegex))(?:\([a-z0-9_\-]+\))?:\s.+$"
 
 # Compile regex patterns once for better performance

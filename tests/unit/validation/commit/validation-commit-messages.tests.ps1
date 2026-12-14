@@ -74,6 +74,27 @@ Describe 'check-commit-messages.ps1' {
         $output | Should -Match 'Conventional Commits|Checking commits against base'
     }
 
+    It 'Accepts the dependency prefix configured for Dependabot' {
+        if (-not $script:GitAvailable) {
+            Set-ItResult -Skipped -Because 'git is not installed'
+            return
+        }
+
+        $repo = New-CommitMessagesSmokeRepository
+        $scriptPath = Join-Path $repo 'scripts' 'checks' 'check-commit-messages.ps1'
+        Push-Location $repo
+        try {
+            & git commit --allow-empty -m 'deps(deps-dev): update dependency fixture' -q 2>$null
+            $output = & pwsh -NoProfile -File $scriptPath -Base 'HEAD~1' -SkipFetch 2>&1 | Out-String
+            $exitCode = $LASTEXITCODE
+        }
+        finally {
+            Pop-Location
+        }
+        $exitCode | Should -Be 0
+        $output | Should -Match 'All commit subjects conform'
+    }
+
     It 'Documents Base parameter defaulting to origin/main in comment-based help' {
         $content = Get-Content -LiteralPath $script:CommitMessagesScript -Raw
         $content | Should -Match '\.PARAMETER Base'
