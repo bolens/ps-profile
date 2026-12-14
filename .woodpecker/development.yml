@@ -10,7 +10,7 @@ clone:
 when:
   - event: push
     branch: main
-  - event: [pull_request, manual]
+  - event: manual
 steps:
   - name: development-environment
     image: docker.io/nixos/nix:2.35.4@sha256:f159a58f390677f41e8e900a74b6e2f9c7f27b364122ae6acf7a652ce6c551c0

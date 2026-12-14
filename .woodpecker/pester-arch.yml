@@ -2,7 +2,7 @@
 when:
   - event: push
     branch: main
-  - event: [pull_request, manual]
+  - event: manual
 labels:
   platform: linux/amd64
   backend: docker

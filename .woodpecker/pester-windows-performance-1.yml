@@ -5,7 +5,7 @@ labels:
 when:
   - event: push
     branch: main
-  - event: [pull_request, manual]
+  - event: manual
 steps:
   - name: pester-windows-performance-1
     image: powershell
