@@ -18,6 +18,8 @@ class WindowsJob:
             'QueryInformationJobObject': ([handle, ctypes.c_int, pointer, dword, pointer], wintypes.BOOL),
             'AssignProcessToJobObject': ([handle, handle], wintypes.BOOL),
             'CloseHandle': ([handle], wintypes.BOOL),
+            'OpenProcess': ([dword, wintypes.BOOL, dword], handle),
+            'WaitForSingleObject': ([handle, dword], dword),
             'CreateToolhelp32Snapshot': ([dword, dword], handle),
             'OpenThread': ([dword, wintypes.BOOL, dword], handle),
             'ResumeThread': ([handle], dword),
@@ -80,14 +82,52 @@ class WindowsJob:
         finally:
             self.api.CloseHandle(snapshot)
 
-    def active(self):
-        class Accounting(ctypes.Structure):
-            _fields_ = [('times', ctypes.c_longlong * 4), ('faults', wintypes.DWORD),
-                ('total', wintypes.DWORD), ('active', wintypes.DWORD), ('terminated', wintypes.DWORD)]
-        accounting = Accounting()
-        if not self.api.QueryInformationJobObject(self.handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):
+    def member_pids(self):
+        # Accounting.ActiveProcesses can include terminated processes with retained
+        # references. A complete, bounded PID inventory is needed to test liveness.
+        class ProcessIds(ctypes.Structure):
+            _fields_ = [('assigned', ctypes.c_uint32), ('listed', ctypes.c_uint32),
+                        ('pids', ctypes.c_size_t * 4096)]
+        members = ProcessIds()
+        if not self.api.QueryInformationJobObject(
+                self.handle, 3, ctypes.byref(members), ctypes.sizeof(members), None):
             raise ctypes.WinError(ctypes.get_last_error())
-        return accounting.active
+        if members.assigned != members.listed or members.listed > len(members.pids):
+            raise OSError('Incomplete or oversized Windows job process inventory')
+        pids = list(members.pids[:members.listed])
+        if len(set(pids)) != len(pids) or any(not 0 < pid <= 0xffffffff for pid in pids):
+            raise OSError('Invalid Windows job process inventory')
+        return set(pids)
+
+    def has_live_children(self, root_pid):
+        terminal = {root_pid}  # The caller already observed this process's exit.
+        handles = []
+        try:
+            for _ in range(4):
+                remaining = self.member_pids() - terminal
+                if not remaining:
+                    return False
+                for pid in remaining:
+                    handle = self.api.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+                    if not handle:
+                        raise ctypes.WinError(ctypes.get_last_error())
+                    # Retain terminal-member references while caching their PIDs,
+                    # so a new descendant cannot reuse an already-classified ID.
+                    handles.append(handle)
+                    state = self.api.WaitForSingleObject(handle, 0)
+                    if state == 258:  # WAIT_TIMEOUT: still running.
+                        return True
+                    if state == 0xffffffff:  # WAIT_FAILED
+                        raise ctypes.WinError(ctypes.get_last_error())
+                    if state != 0:  # WAIT_OBJECT_0: exited, regardless of exit code.
+                        raise OSError('Unexpected Windows process wait result')
+                    terminal.add(pid)
+                # A terminal member might have spawned a descendant before exiting.
+                # Recheck without sleeping; continuous changes fail within this bound.
+            raise OSError('Windows job process inventory changed while checking completion')
+        finally:
+            for handle in reversed(handles):
+                self.api.CloseHandle(handle)
 
     def close(self):
         if self.handle:
@@ -108,7 +148,7 @@ class ProcessGroup:
         orphaned = False
         try:
             if self.job:
-                orphaned = process.poll() is not None and self.job.active() > 0
+                orphaned = process.poll() is not None and self.job.has_live_children(process.pid)
             else:
                 try:
                     os.killpg(process.pid, 0)
