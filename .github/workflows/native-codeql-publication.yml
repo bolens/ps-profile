@@ -31,7 +31,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/native-codeql/state"
-          run_id=$(gh run list --workflow native-codeql-publication.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          run_id=$(
+            for event in schedule workflow_dispatch; do
+              gh run list --workflow native-codeql-publication.yml --branch main --event "$event" --status success --limit 1 --json databaseId,event,headBranch,createdAt || exit 1
+            done |
+              jq -sr '[.[][] | select((.event == "schedule" or .event == "workflow_dispatch") and .headBranch == "main")] | sort_by(.createdAt) | last | .databaseId // empty'
+          )
           if [ -n "$run_id" ]; then
             gh run download "$run_id" --name native-codeql-state --dir "$RUNNER_TEMP/native-codeql/state"
           fi
