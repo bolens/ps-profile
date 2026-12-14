@@ -84,3 +84,25 @@ pass and trusted publication succeeds. Require the native platform and policy
 contexts as well as the reviewed immutable packaging result; the document status
 alone does not aggregate the platform matrix. Keep release, assignment, updater
 and trusted publication authority in GitHub, with manual hosted recovery checks.
+
+## Activating the compute owner
+
+`WOODPECKER_COMPUTE_PRIMARY` is a repository variable. Unset or `false` preserves
+hosted compute. The value `true` retires its automatic jobs; existing
+manual dispatches still run. Each existing job condition is retained, including
+matrix selection and result aggregation. Release, assignment, Spec Kit updates
+and trusted native publication remain outside this switch.
+
+Require and read back every native platform, policy and reviewed packaging
+context before introducing or activating this switch. Skipped GitHub jobs can
+satisfy required checks, so the old hosted contexts alone cannot protect the
+transition. The native requirements are installed alongside the old requirements
+through qualification. After native PR and genuine main checks, report retention
+and trusted publication succeed, remove only the replaced hosted requirements,
+then set the variable to `true`.
+
+Rollback sets the variable to `false` and obtains fresh hosted checks on the
+current source before restoring any old requirement. Changing the variable does
+not rerun previously skipped jobs. Keep the native requirements until their
+replacement has passed. The owner inventory contract tests prevent compute job
+chains or write controls from silently escaping their reviewed classification.

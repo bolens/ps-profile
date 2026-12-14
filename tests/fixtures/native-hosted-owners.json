@@ -1,0 +1,168 @@
+{
+  "gate": "github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true'",
+  "workflows": {
+    "changelog.yml": {
+      "check": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "check-readmes.yml": {
+      "validate-comment-help": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "ci-powershell.yml": {
+      "workflow-security": {
+        "gated": true,
+        "original_if": null
+      },
+      "validate": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "codeql.yml": {
+      "analyze": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "commit-message-check.yml": {
+      "commit-message-check": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "dependency-validation.yml": {
+      "validate-dependencies": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "dependency-vulnerability-scan.yml": {
+      "scan-powershell-modules": {
+        "gated": true,
+        "original_if": null
+      },
+      "scan-npm-dependencies": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "devenv.yml": {
+      "changes": {
+        "gated": true,
+        "original_if": null
+      },
+      "validate": {
+        "gated": true,
+        "original_if": "github.event_name == 'workflow_dispatch' || needs.changes.outputs.environment == 'true'"
+      },
+      "result": {
+        "gated": true,
+        "original_if": "always()"
+      }
+    },
+    "editor-images.yml": {
+      "editor": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "markdown.yml": {
+      "lint": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "metrics-collection.yml": {
+      "collect-metrics": {
+        "gated": true,
+        "original_if": null
+      },
+      "analyze-trends": {
+        "gated": true,
+        "original_if": "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'"
+      }
+    },
+    "performance.yml": {
+      "benchmark": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "psscriptanalyzer.yml": {
+      "lint": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "reviewdog.yml": {
+      "reviewdog": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "security.yml": {
+      "security-scan": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "smoke-check.yml": {
+      "smoke-windows": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "spec-kit.yml": {
+      "validate": {
+        "gated": true,
+        "original_if": "github.event_name != 'schedule' && !inputs.update"
+      },
+      "update": {
+        "gated": false,
+        "original_if": "github.event_name == 'schedule' || inputs.update"
+      }
+    },
+    "spellcheck.yml": {
+      "cspell": {
+        "gated": true,
+        "original_if": null
+      }
+    },
+    "test-pester.yml": {
+      "changes": {
+        "gated": true,
+        "original_if": null
+      },
+      "test": {
+        "gated": true,
+        "original_if": "needs.changes.outputs.any == 'true'"
+      },
+      "ci-result": {
+        "gated": true,
+        "original_if": "always()"
+      }
+    },
+    "validate-profile.yml": {
+      "api-docs": {
+        "gated": true,
+        "original_if": null
+      },
+      "validate": {
+        "gated": true,
+        "original_if": null
+      }
+    }
+  },
+  "trusted_workflows": [
+    "auto-assign.yml",
+    "release.yml",
+    "native-codeql-publication.yml",
+    "native-feedback-publication.yml",
+    "source-lint.yml"
+  ]
+}
