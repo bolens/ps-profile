@@ -20,6 +20,8 @@ steps:
       DEBIAN_FRONTEND: noninteractive
     commands:
       - |
+        bash <<'BASH'
+        set -euo pipefail
         . scripts/ci/setup-native-extra.sh dependencies
         output="$CI_WORKSPACE/tests/test-artifacts/native-audit"
         mkdir -p "$output"
@@ -27,3 +29,4 @@ steps:
         node "$NATIVE_PNPM_JS" audit --audit-level=moderate --json > "$output/npm-audit-results.json" || status=$?
         python3 scripts/ci/publish-native-reports.py "$output" --repo 39 --label dependency-audit
         exit "$status"
+        BASH

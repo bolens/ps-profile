@@ -20,5 +20,8 @@ steps:
       DOTNET_PROCESSOR_COUNT: '2'
     commands:
       - |
+        bash <<'BASH'
+        set -euo pipefail
         . scripts/ci/setup-native-extra.sh policy
         python3 scripts/ci/run-native-extras.py policy
+        BASH
