@@ -140,17 +140,33 @@ class ModuleUpdateReportTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('pwsh'), 'PowerShell is required for the module report contract')
     def test_progress_messages_cannot_become_module_update_rows(self):
         module = Path(__file__).resolve().parents[1] / 'scripts/utils/dependencies/modules/ModuleUpdateChecker.psm1'
+        caller = module.parent.parent / 'check-module-updates.ps1'
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             script = root / 'check.ps1'
             output = root / 'result.json'
             script.write_text(r"""
-param($ModuleFile, $ReportFile)
+param($ModuleFile, $CheckerFile, $ReportFile)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+$tokens = $null
+$errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($CheckerFile, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw 'Caller has parse errors' }
+$assignment = $ast.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+        $node.Left.Extent.Text -eq '$updatesAvailable'
+}, $true)
+$projection = $ast.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+        $node.Left.Extent.Text -eq '$reportData'
+}, $true)
+if (-not $assignment -or -not $projection) { throw 'Caller report contract not found' }
 Import-Module $ModuleFile -Force -DisableNameChecking
 & (Get-Module ModuleUpdateChecker) {
-    param($ReportFile)
+    param($ReportFile, $Assignment, $Projection)
     function script:Write-ScriptMessage {
         param([string]$Message)
         Write-Output $Message
@@ -166,19 +182,35 @@ Import-Module $ModuleFile -Force -DisableNameChecking
             }
         }
     }
-    $one = @(Get-ModuleUpdates -ModulesToCheck @('Current', 'Available', 'Missing'))
-    $none = @(Get-ModuleUpdates -ModulesToCheck @('Current', 'Missing'))
+    $localModules = @()
+    $Update = $false
+    $modulesToCheck = @('Current', 'Available', 'Missing')
+    Invoke-Expression $Assignment
+    Invoke-Expression $Projection
+    $one = $reportData
+    $modulesToCheck = @('Current', 'Missing')
+    Invoke-Expression $Assignment
+    Invoke-Expression $Projection
+    $none = $reportData
     [PSCustomObject]@{ One = $one; None = $none } |
         ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $ReportFile -Encoding utf8
-} $ReportFile
+} $ReportFile $assignment.Extent.Text $projection.Extent.Text
 """)
             run = subprocess.run(['pwsh', '-NoProfile', '-NonInteractive', '-File', str(script),
-                                  str(module), str(output)], capture_output=True, text=True, timeout=60)
+                                  str(module), str(caller), str(output)], capture_output=True, text=True, timeout=60)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
             report = json.loads(output.read_text(encoding='utf-8-sig'))
-            self.assertEqual(report['None'], [])
-            self.assertEqual(report['One'], [{'Name': 'Available', 'CurrentVersion': '1.0.0',
-                                              'LatestVersion': '2.0.0', 'Source': 'System'}])
+            self.assertEqual(report['None']['UpdatesAvailable'], 0)
+            self.assertIsNone(report['None']['Updates'])
+            self.assertEqual(report['One']['UpdatesAvailable'], 1)
+            self.assertEqual(report['One']['Updates'], {'Name': 'Available', 'CurrentVersion': '1.0.0',
+                                                       'LatestVersion': '2.0.0', 'Source': 'System', 'Updated': False})
+            for name, count in [('None', 0), ('One', 1)]:
+                summary, _ = PUBLISH.body_for('dependencies', {
+                    'outcomes.json': b'[{"name":"module-updates","exitCode":0,"advisory":true}]',
+                    'module-updates.json': json.dumps(report[name]).encode(),
+                }, HEAD)
+                self.assertIn(f'Modules with available updates: {count}', summary)
 
 
 class AnalyzerCollectionTests(unittest.TestCase):
