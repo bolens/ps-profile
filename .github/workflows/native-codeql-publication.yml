@@ -44,9 +44,9 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --proto '=https' \
-            https://raw.githubusercontent.com/bolens/.github/e77bc03c3ac4c41c651dcc4336a219f73496a49e/scripts/native-reports.py \
+            https://raw.githubusercontent.com/bolens/.github/5a2d1b061011e855f8c8f392433132b4f495c0d2/scripts/native-reports.py \
             --output "$RUNNER_TEMP/native-codeql/collector.py"
-          echo '0b1f8526fde898bd58c5847dd5371ade284ddbe1f11cbe97bebf0d75d6e6bff4  '"$RUNNER_TEMP/native-codeql/collector.py" | sha256sum --check --strict
+          echo '9dae8ee616fd3c852054b4b8a63686d0cf8ad5dd87ed2fbff264a49f053a0b88  '"$RUNNER_TEMP/native-codeql/collector.py" | sha256sum --check --strict
           python3 "$RUNNER_TEMP/native-codeql/collector.py" collect --repo 39 --label codeql-actions \
             --output "$RUNNER_TEMP/native-codeql/reports" \
             --state "$RUNNER_TEMP/native-codeql/state/collection.json" \
