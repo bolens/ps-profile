@@ -37,15 +37,19 @@ class PublicationTests(unittest.TestCase):
                       'ref': 'refs/pull/7/head', 'workflows': [{'name': 'codeql-actions', 'status': 'success', 'files': {}}]}
         self.write()
         self.calls = []
-        self.pull = {'state': 'open', 'head': {'sha': HEAD}, 'base': {'ref': 'main', 'sha': BASE}, 'merge_commit_sha': MERGE}
+        self.pull = {'state': 'open', 'head': {'sha': HEAD}, 'base': {'ref': 'main', 'sha': BASE}}
+        self.merge_ref = {'ref': 'refs/pull/7/merge', 'object': {'type': 'commit', 'sha': MERGE}}
+        self.parents = [{'sha': BASE}, {'sha': HEAD}]
         owner = self
         class Client:
             def request(self, path, body=None):
                 owner.calls.append((path, body))
                 if path.endswith('/pulls/7'):
                     return owner.pull
+                if path.endswith('/git/ref/pull/7/merge'):
+                    return owner.merge_ref
                 if path.endswith('/commits/' + MERGE):
-                    return {'parents': [{'sha': BASE}, {'sha': HEAD}]}
+                    return {'parents': owner.parents}
                 if path.endswith('/code-scanning/sarifs'):
                     return {'id': 'sarif-1'}
                 if path.endswith('/sarifs/sarif-1'):
@@ -94,18 +98,52 @@ class PublicationTests(unittest.TestCase):
         self.assertFalse(self.calls)
 
     def test_changed_pr_head_or_merge_is_superseded_without_upload(self):
-        for field in ('head', 'merge_commit_sha'):
+        for field in ('head', 'merge_ref'):
             original = json.loads(json.dumps(self.pull))
+            original_ref = json.loads(json.dumps(self.merge_ref))
             if field == 'head':
                 self.pull[field]['sha'] = 'd' * 40
             else:
-                self.pull[field] = 'd' * 40
+                self.merge_ref['object']['sha'] = 'd' * 40
             state, receipts = self.publish()
             self.assertEqual(receipts[0]['status'], 'superseded')
             self.assertEqual(state, self.state)
             self.assertFalse(any(body for _, body in self.calls))
             self.pull = original
+            self.merge_ref = original_ref
             self.calls.clear()
+
+    def test_current_api_pr_without_legacy_merge_field_uses_exact_git_ref(self):
+        self.assertNotIn('merge_commit_sha', self.pull)
+        _, receipts = self.publish()
+        self.assertEqual(receipts[0]['status'], 'published')
+        self.assertIn(('/repos/' + PUBLISH.REPOSITORY + '/git/ref/pull/7/merge', None), self.calls)
+
+    def test_unknown_merge_ref_is_retryable_without_upload_or_checkpoint(self):
+        for value in [None, {}, {'ref': 'refs/pull/7/head', 'object': {'type': 'commit', 'sha': MERGE}},
+                      {'ref': 'refs/pull/7/merge', 'object': {'type': 'tag', 'sha': MERGE}},
+                      {'ref': 'refs/pull/7/merge', 'object': {'type': 'commit', 'sha': True}}]:
+            with self.subTest(value=value):
+                self.merge_ref = value
+                with self.assertRaises(RuntimeError):
+                    self.publish()
+                self.assertEqual(self.state['published'], {})
+                self.assertFalse(any(body for _, body in self.calls))
+                self.calls.clear()
+
+    def test_changed_merge_parents_are_superseded_and_unknown_parents_are_retryable(self):
+        for parents in [[{'sha': 'd' * 40}, {'sha': HEAD}], [{'sha': BASE}, {'sha': 'd' * 40}]]:
+            self.parents = parents
+            state, receipts = self.publish()
+            self.assertEqual(receipts[0]['status'], 'superseded')
+            self.assertEqual(state, self.state)
+            self.assertFalse(any(body for _, body in self.calls))
+            self.calls.clear()
+        self.parents = []
+        with self.assertRaises(RuntimeError):
+            self.publish()
+        self.assertEqual(self.state['published'], {})
+        self.assertFalse(any(body for _, body in self.calls))
 
     def test_hash_corruption_and_zip_traversal_fail_before_any_github_request(self):
         (self.reports / 'analysis.json').write_text('changed')

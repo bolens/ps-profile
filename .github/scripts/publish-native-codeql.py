@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -18,6 +19,7 @@ import zipfile
 import zlib
 
 REPOSITORY = 'bolens/ps-profile'
+API_VERSION = '2026-03-10'
 LABEL = 'codeql-actions'
 TOOL_VERSION = '2.27.6'
 MAX_FILE = 32 * 1024 * 1024
@@ -47,7 +49,7 @@ class Github:
             data=json.dumps(body).encode() if body is not None else None,
             headers={'Authorization': 'Bearer ' + self.token, 'Accept': 'application/vnd.github+json',
                      'Content-Type': 'application/json', 'User-Agent': 'native-codeql-publication/1',
-                     'X-GitHub-Api-Version': '2026-03-10'})
+                     'X-GitHub-Api-Version': API_VERSION})
         try:
             with self.opener.open(request, timeout=30) as response:
                 data = response.read(1024 * 1024 + 1)
@@ -141,6 +143,12 @@ def payload(root, index_path):
     return index, analysis, sarif
 
 
+def superseded(reason, revision, observed=None):
+    print(json.dumps({'status': 'superseded', 'reason': reason, 'revision': revision,
+                      'observed': observed, 'apiVersion': API_VERSION}), file=sys.stderr)
+    return None
+
+
 def current_target(client, index, analysis):
     revision, event, ref = index['revision'], index.get('event'), index.get('ref')
     if event in {'push', 'cron', 'manual'} and ref == 'refs/heads/main':
@@ -151,7 +159,7 @@ def current_target(client, index, analysis):
         if not isinstance(main_sha, str) or not SHA.fullmatch(main_sha):
             raise RuntimeError('GitHub returned an invalid main identity')
         if main_sha != revision:
-            return None  # Equivalent to canceling a superseded hosted analysis.
+            return superseded('main-changed', revision, main_sha)
         if analysis['analyzedCommit'] != revision or analysis.get('ref') != ref:
             raise RejectedReport('Main analysis targets another commit or ref')
         return revision, ref
@@ -162,19 +170,26 @@ def current_target(client, index, analysis):
     if pull.get('state') not in {'open', 'closed'}:
         raise RuntimeError('GitHub returned an invalid PR state')
     if pull['state'] == 'closed':
-        return None
+        return superseded('pr-closed', revision)
     if (not isinstance(pull.get('head'), dict) or not isinstance(pull.get('base'), dict)
             or not isinstance(pull['head'].get('sha'), str) or not SHA.fullmatch(pull['head']['sha'])
             or not isinstance(pull['base'].get('sha'), str) or not SHA.fullmatch(pull['base']['sha'])):
         raise RuntimeError('GitHub returned invalid PR commit identities')
-    if pull['head']['sha'] != revision or pull['base'].get('ref') != 'main':
-        return None
-    merge = pull.get('merge_commit_sha')
-    if merge is not None and (not isinstance(merge, str) or not SHA.fullmatch(merge)):
-        raise RuntimeError('GitHub returned an invalid PR merge identity')
+    if pull['head']['sha'] != revision:
+        return superseded('head-changed', revision, pull['head']['sha'])
+    if pull['base'].get('ref') != 'main':
+        return superseded('base-branch-changed', revision)
     expected = f'refs/pull/{match[1]}/merge'
+    merge_ref = client.request(f'/repos/{REPOSITORY}/git/ref/pull/{match[1]}/merge')
+    if (not isinstance(merge_ref, dict) or merge_ref.get('ref') != expected
+            or not isinstance(merge_ref.get('object'), dict)
+            or merge_ref['object'].get('type') != 'commit'
+            or not isinstance(merge_ref['object'].get('sha'), str)
+            or not SHA.fullmatch(merge_ref['object']['sha'])):
+        raise RuntimeError('GitHub returned an invalid PR merge reference; retry without checkpointing')
+    merge = merge_ref['object']['sha']
     if analysis['analyzedCommit'] != merge or analysis.get('ref') != expected:
-        return None  # Base changes regenerate the forge's test merge.
+        return superseded('merge-ref-changed', revision, merge)
     commit = client.request(f'/repos/{REPOSITORY}/git/commits/{merge}')
     parents = commit.get('parents')
     if (not isinstance(parents, list) or len(parents) != 2
@@ -182,7 +197,7 @@ def current_target(client, index, analysis):
                    or not SHA.fullmatch(parent['sha']) for parent in parents)):
         raise RuntimeError('GitHub returned an invalid merge-parent schema')
     if parents[1]['sha'] != revision or parents[0]['sha'] != pull['base']['sha']:
-        return None
+        return superseded('merge-parents-changed', revision, merge)
     return merge, expected
 
 
