@@ -59,3 +59,28 @@ directory. No PowerShell module or live profile is loaded or installed by this
 check. Its duplicate hosted Source lint is retired. Future status migrations
 still require exact-head native PR and genuine-main results and a separately
 reviewed settings change that preserves every other required check.
+
+## Remaining native checks
+
+The `policy` workflow runs native helper and publisher contract tests, workflow
+lint and security checks, Spec Kit integrity, commit validation, documentation
+freshness, and analyzer diagnostics. `windows` preserves bootstrap regression tests,
+dependency validation and startup benchmarks. `metrics` keeps the daily collection,
+snapshot, dashboard, export and trend reports; `dependencies` keeps the weekly
+PowerShell module report, and `dependency-audit` gates moderate npm vulnerabilities.
+Linux setup runs explicitly in Bash, including commands that need its exports.
+
+`codeql-actions` uses the checksum-pinned CodeQL 2.27.6 Actions bundle and the
+security-and-quality suite. The trusted GitHub publication workflow verifies
+repository, commit, PR merge parents and tool version, then waits for successful
+SARIF processing before recording state. Feedback publication validates current
+PR heads and posts bounded summaries and annotations. Both workflows restore
+state only from successful schedule or manual runs on canonical main and retain
+their evidence for 90 days. Native jobs receive no publication token.
+
+The hosted compute owners remain active during qualification. Replace required
+hosted contexts only after the corresponding native PR and merged-main checks
+pass and trusted publication succeeds. Require the native platform and policy
+contexts as well as the reviewed immutable packaging result; the document status
+alone does not aggregate the platform matrix. Keep release, assignment, updater
+and trusted publication authority in GitHub, with manual hosted recovery checks.

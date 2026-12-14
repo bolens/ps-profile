@@ -84,7 +84,8 @@ def checks(mode, root, output):
                    ['-ReportFile', str(output / 'module-updates.json')], 600, True)]
     shared = Path(os.environ['NATIVE_SHARED_TOOLING'])
     base = subprocess.check_output(['git', 'rev-parse', 'refs/remotes/origin/main'], cwd=root, text=True).strip()
-    return [('actionlint', ['actionlint', '-color'], 120, False),
+    return [('native-tool-contracts', [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_native*.py'], 120, False),
+            ('actionlint', ['actionlint', '-color'], 120, False),
             ('workflow-security', ['zizmor', '--offline', '--min-severity', 'medium', '--min-confidence', 'medium', '.github'], 180, False),
             ('spec-kit', [sys.executable, str(shared / 'scripts/validate-spec-kit.py'), '--expected-version', 'current', str(root)], 120, False),
             ps('commit-messages', 'scripts/checks/check-commit-messages.ps1', ['-Base', base, '-SkipFetch']),
