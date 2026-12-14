@@ -59,3 +59,50 @@ directory. No PowerShell module or live profile is loaded or installed by this
 check. Its duplicate hosted Source lint is retired. Future status migrations
 still require exact-head native PR and genuine-main results and a separately
 reviewed settings change that preserves every other required check.
+
+## Remaining native checks
+
+The `policy` workflow runs native helper and publisher contract tests, workflow
+lint and security checks, Spec Kit integrity, commit validation, documentation
+freshness, and analyzer diagnostics. `windows` preserves bootstrap regression tests,
+dependency validation and startup benchmarks. `metrics` keeps the daily collection,
+snapshot, dashboard, export and trend reports; `dependencies` keeps the weekly
+PowerShell module report, and `dependency-audit` gates moderate npm vulnerabilities.
+Linux setup runs explicitly in Bash, including commands that need its exports.
+
+`codeql-actions` uses the checksum-pinned CodeQL 2.27.6 Actions bundle and the
+security-and-quality suite. The trusted GitHub publication workflow verifies
+repository, commit, PR merge parents and tool version, then waits for successful
+SARIF processing before recording state. Feedback publication validates current
+PR heads and posts bounded summaries and annotations. Both workflows restore
+state only from successful schedule or manual runs on canonical main and retain
+their evidence for 90 days. Native jobs receive no publication token.
+
+The hosted compute owners remain active during qualification. Replace required
+hosted contexts only after the corresponding native PR and merged-main checks
+pass and trusted publication succeeds. Require the native platform and policy
+contexts as well as the reviewed immutable packaging result; the document status
+alone does not aggregate the platform matrix. Keep release, assignment, updater
+and trusted publication authority in GitHub, with manual hosted recovery checks.
+
+## Activating the compute owner
+
+`WOODPECKER_COMPUTE_PRIMARY` is a repository variable. Unset or `false` preserves
+hosted compute. The value `true` retires its automatic jobs; existing
+manual dispatches still run. Each existing job condition is retained, including
+matrix selection and result aggregation. Release, assignment, Spec Kit updates
+and trusted native publication remain outside this switch.
+
+Require and read back every native platform, policy and reviewed packaging
+context before introducing or activating this switch. Skipped GitHub jobs can
+satisfy required checks, so the old hosted contexts alone cannot protect the
+transition. The native requirements are installed alongside the old requirements
+through qualification. After native PR and genuine main checks, report retention
+and trusted publication succeed, remove only the replaced hosted requirements,
+then set the variable to `true`.
+
+Rollback sets the variable to `false` and obtains fresh hosted checks on the
+current source before restoring any old requirement. Changing the variable does
+not rerun previously skipped jobs. Keep the native requirements until their
+replacement has passed. The owner inventory contract tests prevent compute job
+chains or write controls from silently escaping their reviewed classification.

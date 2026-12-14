@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   changes:
+    if: github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true'
     runs-on: ubuntu-latest
     outputs:
       environment: ${{ steps.paths.outputs.environment }}
@@ -45,7 +46,7 @@ jobs:
   validate:
     name: devenv (${{ matrix.os }})
     needs: changes
-    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.environment == 'true'
+    if: (github.event_name == 'workflow_dispatch' || needs.changes.outputs.environment == 'true') && (github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true')
     strategy:
       fail-fast: false
       matrix:
@@ -73,7 +74,7 @@ jobs:
 
   result:
     name: Development environment
-    if: always()
+    if: (always()) && (github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true')
     needs: [changes, validate]
     runs-on: ubuntu-latest
     steps:

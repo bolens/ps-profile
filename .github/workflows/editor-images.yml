@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   editor:
+    if: github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true'
     name: Editor (${{ matrix.variant }})
     runs-on: ubuntu-latest
     timeout-minutes: 45

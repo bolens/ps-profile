@@ -1,0 +1,84 @@
+name: Publish native CodeQL results
+
+on:
+  schedule:
+    - cron: '19,49 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: native-codeql-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'bolens/ps-profile' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Restore this trusted workflow's last successful state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: bolens/ps-profile
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/native-codeql/state"
+          run_id=$(
+            for event in schedule workflow_dispatch; do
+              gh run list --workflow native-codeql-publication.yml --branch main --event "$event" --status success --limit 1 --json databaseId,event,headBranch,createdAt || exit 1
+            done |
+              jq -sr '[.[][] | select((.event == "schedule" or .event == "workflow_dispatch") and .headBranch == "main")] | sort_by(.createdAt) | last | .databaseId // empty'
+          )
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name native-codeql-state --dir "$RUNNER_TEMP/native-codeql/state"
+          fi
+      - name: Collect only opaque native CodeQL packets
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --proto '=https' \
+            https://raw.githubusercontent.com/bolens/.github/5a2d1b061011e855f8c8f392433132b4f495c0d2/scripts/native-reports.py \
+            --output "$RUNNER_TEMP/native-codeql/collector.py"
+          echo '9dae8ee616fd3c852054b4b8a63686d0cf8ad5dd87ed2fbff264a49f053a0b88  '"$RUNNER_TEMP/native-codeql/collector.py" | sha256sum --check --strict
+          python3 "$RUNNER_TEMP/native-codeql/collector.py" collect --repo 39 --label codeql-actions \
+            --output "$RUNNER_TEMP/native-codeql/reports" \
+            --state "$RUNNER_TEMP/native-codeql/state/collection.json" \
+            --next-state "$RUNNER_TEMP/native-codeql/next-collection.json"
+      - name: Validate current forge identities and publish SARIF
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/publish-native-codeql.py \
+            --reports "$RUNNER_TEMP/native-codeql/reports" \
+            --state "$RUNNER_TEMP/native-codeql/state/publication.json" \
+            --next-state "$RUNNER_TEMP/native-codeql/next-publication.json" \
+            --receipt "$RUNNER_TEMP/native-codeql/publication-receipt.json"
+      - name: Retain source identities and publication receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-codeql-evidence-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/native-codeql/reports
+            ${{ runner.temp }}/native-codeql/publication-receipt.json
+          retention-days: 90
+          if-no-files-found: warn
+      - name: Stage state only after evidence retention succeeds
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-codeql/next-state"
+          cp "$RUNNER_TEMP/native-codeql/next-collection.json" "$RUNNER_TEMP/native-codeql/next-state/collection.json"
+          cp "$RUNNER_TEMP/native-codeql/next-publication.json" "$RUNNER_TEMP/native-codeql/next-state/publication.json"
+      - name: Commit successful collection and publication state
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-codeql-state
+          path: ${{ runner.temp }}/native-codeql/next-state
+          retention-days: 90
+          if-no-files-found: error

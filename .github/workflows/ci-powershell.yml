@@ -39,6 +39,7 @@ permissions:
 
 jobs:
   workflow-security:
+    if: github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true'
     name: Workflow security
     permissions:
       contents: read
@@ -47,6 +48,7 @@ jobs:
       security-audit: true
 
   validate:
+    if: github.event_name == 'workflow_dispatch' || vars.WOODPECKER_COMPUTE_PRIMARY != 'true'
     name: Validate on ${{ matrix.label }}
     strategy:
       fail-fast: false

@@ -1,0 +1,32 @@
+when:
+  - event: push
+    branch: main
+  - event: [pull_request, manual]
+  - event: cron
+    cron: dependency-weekly
+labels:
+  platform: linux/amd64
+  backend: docker
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git@sha256:9802cb7852dcf31f9c5c1d1ddeadfb9002d4fae85751f7b6a792eedb267bcc59
+    settings:
+      depth: 0
+      partial: false
+steps:
+  - name: audit
+    image: docker.io/library/ubuntu:24.04@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5
+    environment:
+      DEBIAN_FRONTEND: noninteractive
+    commands:
+      - |
+        bash <<'BASH'
+        set -euo pipefail
+        . scripts/ci/setup-native-extra.sh dependencies
+        output="$CI_WORKSPACE/tests/test-artifacts/native-audit"
+        mkdir -p "$output"
+        status=0
+        node "$NATIVE_PNPM_JS" audit --audit-level=moderate --json > "$output/npm-audit-results.json" || status=$?
+        python3 scripts/ci/publish-native-reports.py "$output" --repo 39 --label dependency-audit
+        exit "$status"
+        BASH
