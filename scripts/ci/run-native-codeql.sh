@@ -26,8 +26,8 @@ analyzed_commit=$(git rev-parse HEAD)
 archive="$work/codeql.tar.zst"
 curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
     --connect-timeout 30 --max-time 600 --max-filesize 100000000 --output "$archive" \
-    https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.5/codeql-bundle-actions-linux64.tar.zst
-printf '%s  %s\n' fd7915e9f242d823de40fafed58f49816dba8e5a8f443191924eaf9c792f6655 "$archive" | sha256sum --check --strict
+    https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.27.6/codeql-bundle-actions-linux64.tar.zst
+printf '%s  %s\n' 3cbe676d1ed731d0befbdc9fb6637c8957e8e3ac389adbc3d75a6cb9f2cc20cc "$archive" | sha256sum --check --strict
 mkdir "$work/bundle"
 tar --zstd -xf "$archive" -C "$work/bundle"
 codeql="$work/bundle/codeql/codeql"
@@ -47,7 +47,7 @@ python3 - "$output/analysis.json" "$source_commit" "$analyzed_commit" "$ref" "$r
 import json,sys
 from pathlib import Path
 file,source,analyzed,ref,root,status=sys.argv[1:]
-Path(file).write_text(json.dumps({'version':1,'toolVersion':'2.27.5','sourceCommit':source,
+Path(file).write_text(json.dumps({'version':1,'toolVersion':'2.27.6','sourceCommit':source,
     'analyzedCommit':analyzed,'ref':ref,'sourceRoot':Path(root).as_uri()+'/',
     'exitCode':int(status)},indent=2)+'\n')
 PY

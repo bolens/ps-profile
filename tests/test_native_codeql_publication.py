@@ -27,10 +27,10 @@ class PublicationTests(unittest.TestCase):
         self.directory = self.root / 'repo-39' / ('123-' + HEAD)
         self.reports = self.directory / 'codeql-actions'
         self.reports.mkdir(parents=True)
-        self.analysis = {'version': 1, 'toolVersion': '2.27.5', 'sourceCommit': HEAD,
+        self.analysis = {'version': 1, 'toolVersion': '2.27.6', 'sourceCommit': HEAD,
                          'analyzedCommit': MERGE, 'ref': 'refs/pull/7/merge',
                          'sourceRoot': 'file:///workspace/', 'exitCode': 0}
-        self.sarif = {'version': '2.1.0', 'runs': [{'tool': {'driver': {'name': 'CodeQL', 'semanticVersion': '2.27.5'}},
+        self.sarif = {'version': '2.1.0', 'runs': [{'tool': {'driver': {'name': 'CodeQL', 'semanticVersion': '2.27.6'}},
                                                  'automationDetails': {'id': '/language:actions/'}, 'results': []}]}
         self.index = {'repo': 39, 'forge': 2, 'complete': True, 'selected_labels': ['codeql-actions'],
                       'status': 'failure', 'pipeline': 123, 'revision': HEAD, 'event': 'pull_request',

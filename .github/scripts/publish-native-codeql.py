@@ -19,7 +19,7 @@ import zlib
 
 REPOSITORY = 'bolens/ps-profile'
 LABEL = 'codeql-actions'
-TOOL_VERSION = '2.27.5'
+TOOL_VERSION = '2.27.6'
 MAX_FILE = 32 * 1024 * 1024
 SHA = re.compile(r'^[0-9a-f]{40}$')
 DIGEST = re.compile(r'^[0-9a-f]{64}$')
