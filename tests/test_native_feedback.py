@@ -136,6 +136,51 @@ class FeedbackTests(unittest.TestCase):
         self.assertTrue(any('dependencies: failed' in body for body in bodies))
 
 
+class ModuleUpdateReportTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which('pwsh'), 'PowerShell is required for the module report contract')
+    def test_progress_messages_cannot_become_module_update_rows(self):
+        module = Path(__file__).resolve().parents[1] / 'scripts/utils/dependencies/modules/ModuleUpdateChecker.psm1'
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script = root / 'check.ps1'
+            output = root / 'result.json'
+            script.write_text(r"""
+param($ModuleFile, $ReportFile)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+Import-Module $ModuleFile -Force -DisableNameChecking
+& (Get-Module ModuleUpdateChecker) {
+    param($ReportFile)
+    function script:Write-ScriptMessage {
+        param([string]$Message)
+        Write-Output $Message
+    }
+    function script:Test-ModuleUpdate {
+        param($ModuleName, $LocalModules)
+        if ($ModuleName -eq 'Available') {
+            [PSCustomObject]@{
+                Name = 'Available'
+                CurrentVersion = '1.0.0'
+                LatestVersion = '2.0.0'
+                Source = 'System'
+            }
+        }
+    }
+    $one = @(Get-ModuleUpdates -ModulesToCheck @('Current', 'Available', 'Missing'))
+    $none = @(Get-ModuleUpdates -ModulesToCheck @('Current', 'Missing'))
+    [PSCustomObject]@{ One = $one; None = $none } |
+        ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $ReportFile -Encoding utf8
+} $ReportFile
+""")
+            run = subprocess.run(['pwsh', '-NoProfile', '-NonInteractive', '-File', str(script),
+                                  str(module), str(output)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            report = json.loads(output.read_text(encoding='utf-8-sig'))
+            self.assertEqual(report['None'], [])
+            self.assertEqual(report['One'], [{'Name': 'Available', 'CurrentVersion': '1.0.0',
+                                              'LatestVersion': '2.0.0', 'Source': 'System'}])
+
+
 class AnalyzerCollectionTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('pwsh'), 'PowerShell is required for the analyzer contract')
     def test_real_analyzer_paths_attach_same_named_nested_files_to_added_lines(self):

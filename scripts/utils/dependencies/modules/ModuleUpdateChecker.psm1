@@ -264,7 +264,7 @@ function Get-ModuleUpdates {
         $percentComplete = [math]::Round(($currentModule / $totalModules) * 100)
 
         Write-Progress -Activity "Checking module updates" -Status "Checking $moduleName ($currentModule/$totalModules)" -PercentComplete $percentComplete
-        Write-ScriptMessage -Message "[$currentModule/$totalModules] Checking $moduleName..."
+        Write-ScriptMessage -Message "[$currentModule/$totalModules] Checking $moduleName..." | Out-Host
 
         $update = Test-ModuleUpdate -ModuleName $moduleName -LocalModules $LocalModules
         if ($update) {
