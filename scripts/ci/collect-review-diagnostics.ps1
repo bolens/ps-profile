@@ -16,7 +16,7 @@ $results = foreach ($path in @('profile.d', 'scripts')) {
 }
 $report = Join-Path $OutputPath 'psscriptanalyzer-advisory.json'
 $diagnostics = @($results | ForEach-Object {
-        $file = $_.ScriptName
+        $file = $_.ScriptPath
         if ($file) {
             $relative = [IO.Path]::GetRelativePath($root, $file)
             if (-not [IO.Path]::IsPathRooted($relative) -and -not $relative.StartsWith('..')) {

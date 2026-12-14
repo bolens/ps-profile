@@ -310,7 +310,7 @@ if ($debugLevel -ge 1) {
 # Retry logic: maxRetries = 3, retryCount starts at 0, exponential backoff: Start-Sleep -Milliseconds (500 * retryCount)
 # Handles timeout errors, network failures, and all retry attempts failing gracefully
 $checkStartTime = Get-Date
-$updatesAvailable = Get-ModuleUpdates -ModulesToCheck $modulesToCheck -LocalModules $localModules
+$updatesAvailable = @(Get-ModuleUpdates -ModulesToCheck $modulesToCheck -LocalModules $localModules)
 $checkDuration = ((Get-Date) - $checkStartTime).TotalMilliseconds
 
 # Level 2: Timing information
