@@ -123,7 +123,7 @@
     "@cspell/dict-filetypes": "^3.0.18",
     "@cspell/dict-k8s": "^1.0.13",
     "@cspell/dict-node": "^5.0.9",
-    "@cspell/dict-npm": "^5.2.48",
+    "@cspell/dict-npm": "^5.2.59",
     "@cspell/dict-powershell": "^5.0.15",
     "@cspell/dict-python": "^4.5.0",
     "@cspell/dict-software-terms": "^5.4.11",
