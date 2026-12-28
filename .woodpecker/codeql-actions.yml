@@ -15,10 +15,8 @@ clone:
       partial: false
 steps:
   - name: actions-security
-    image: docker.io/library/ubuntu:24.04@sha256:2198e4c65076e9cb0b3d695219df667c0e3b0072da64ca3c2648aca17dcecaf5
+    image: harbor.local:5443/homelab/woodpecker-codeql@sha256:ee3e8d55641de7277e17bfab5c09e9071ba449a53bac82a25877bcbd6a586fde
     environment:
       DEBIAN_FRONTEND: noninteractive
     commands:
-      - apt-get update
-      - apt-get install -y --no-install-recommends ca-certificates curl git python3 zstd
       - bash scripts/ci/run-native-codeql.sh
